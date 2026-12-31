@@ -1153,10 +1153,10 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
 @media(max-width:380px){#panel #exit.firstBell{font-size:13px;gap:3px}}
 @media(max-width:850px) and (orientation:portrait){
  #playActions{align-items:stretch}
- #panel #sling{
-  flex:2.2;
-  min-height:clamp(56px,10vh,84px);
-  min-height:clamp(56px,10dvh,84px);
+ #panel #playActions #sling{
+  flex:2.2;height:auto;
+  min-height:clamp(60px,10vh,84px);
+  min-height:clamp(60px,10dvh,84px);
   font-size:clamp(17px,4.8vw,20px)
  }
  #panel #exit{min-width:clamp(94px,27vw,110px)}
@@ -3030,8 +3030,8 @@ function badge(text,x,y,col,fill,sz,align='left',pip=0){
 // never intercepts a drag or pinch. The tutorial uses this same artwork.
 function drawPriceNews(ctx,story,x,y,w,h,age){
  const {dir,rank,phase,title}=story;
- const col=dir?tone(dir):gold,small=w<96||h<38;
- const inset=small?5:8,head=small?10:12,body=small?11.5:14;
+ const col=dir?tone(dir):gold,small=w<104||h<38;
+ const inset=small?5:8,head=w<90||h<35?10:small?11:12,body=w<90||h<35?11.5:small?13:14;
  const live=phase==='live',past=phase==='past';
  const enter=reduce||past?1:clamp(age/.16,0,1);
  ctx.save();
