@@ -1509,10 +1509,10 @@ const Market=(()=>{
  // Historical closes are embedded for offline play. Candles and news are simulated.
  // Volatility tiers use the existing 252-session Mindrative snapshot.
  const profiles=[
-  {label:'Steady',  power:.935,carry:.91,kick:.78,contact:.87,buffer:0},
-  {label:'Balanced',power:1,   carry:1,  kick:1,  contact:1,  buffer:0},
-  {label:'Volatile',power:1.07,carry:1.1,kick:1.17,contact:1.10,buffer:.35},
-  {label:'Wild',    power:1.14,carry:1.2,kick:1.35,contact:1.20,buffer:.75}
+  {label:'Steady',  power:.935,carry:.91,kick:.78, contact:.87, buffer:0,  softSpeed:3,   brakeTime:.79},
+  {label:'Balanced',power:1,   carry:1,  kick:1,   contact:1,   buffer:0,  softSpeed:3,   brakeTime:.79},
+  {label:'Volatile',power:1.07,carry:1.1,kick:1.17,contact:1.10,buffer:.35,softSpeed:3.5, brakeTime:.76},
+  {label:'Wild',    power:1.14,carry:1.2,kick:1.35,contact:1.20,buffer:.75,softSpeed:3.75,brakeTime:.76}
  ];
  const stocks=[
   ["DUK","Duke Energy",16.6],
@@ -1857,7 +1857,6 @@ const Market=(()=>{
  }
  // Brake on the chart before the next draw. The candle still pays for
  // the impact, but the tail of the animation uses the between-shot pause.
- const brakeTime=.83,softContactSpeed=3;
  function rebounding(g){return g.status==='live'&&g.air&&(g.recoil>0||g.brake>0)}
  // A protective order is optional. The stake limit and quote floor still
  // apply when it is off, including on a rebound and at the opening auction.
@@ -1949,7 +1948,8 @@ const Market=(()=>{
   }else if(g.x>=g.wall&&g.v>0){
    const response=style(g);
    g.lastSpeed=g.v;g.lastHit=elapsed(g);g.hits++;g.x=g.wall;
-   g.hp-=g.v<=softContactSpeed?2:1;
+   // Faster tickers get a wider window for a controlled two-bar hit.
+   g.hp-=g.v<=response.softSpeed?2:1;
    if(g.hp<=0){
     g.cleared++;setWall(g,g.wall);
     g.v=Math.min(9,g.v*.46+4.1)*response.carry;hit='break';
@@ -1961,7 +1961,7 @@ const Market=(()=>{
     const extreme=atWall===null?50:g.side===1?atWall:100-atWall;
     const excess=clamp((extreme-70)/22,0,1);
     g.impactHeat=excess*(.7+.3*excess);
-    g.v=-Math.min(24,Math.min(12.8,3+g.v*1.1)*(1+.42*g.impactHeat)*response.kick);
+    g.v=-Math.min(24,Math.min(12.8,2.9+g.v*1.1)*(1+.42*g.impactHeat)*response.kick);
     g.hard=g.lastSpeed>7.4?0.09:0;
     g.recoil=(.19+.12*g.impactHeat)*response.contact;g.charge=0;hit=g.lastSpeed>7.4?'hard':'touch';
    }
@@ -1981,7 +1981,8 @@ const Market=(()=>{
      // Keep the initial kick, then slow to zero. Limit the extra travel on violent hits.
      g.brakeSpeed=g.v;
      // A more elastic ticker recoils faster, then settles sooner.
-     g.brake=g.brakeTotal=brakeTime/style(g).kick*Math.min(1,(13+2.5*g.impactHeat)/-g.v);
+     const response=style(g);
+     g.brake=g.brakeTotal=response.brakeTime/response.kick*Math.min(1,(13+2.5*g.impactHeat)/-g.v);
     }
    }else if(g.v<=0){
     if(g.t>=period)finishCandle(g);
@@ -2981,8 +2982,8 @@ function showInstrument(){
  const description=[
   'A charge moves the price less. Hitting a wall produces a gentler rebound.',
   'A charge moves the price a moderate distance. Hard hits cause a medium rebound.',
-  'The same charge travels farther and a hard hit bounces back more sharply.',
-  'Even a short charge can move the price far. Hard hits cause the strongest rebounds.'
+  'Shots travel farther. You have a wider window to break through a wall with a soft hit.',
+  'Shots travel farthest. The soft-hit window is widest, but hard hits can still rebound sharply.'
  ][info.tier];
  set('stockFeel',description);set('volDescription',description);
 }
