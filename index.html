@@ -970,7 +970,6 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
 #repeatInfo{font-size:13px;margin-top:8px}
 #resultBurst{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
 #resultBurst i{position:absolute;height:9px;width:4px;left:50%;top:30%;border-radius:1px}
-@media(max-width:390px){#panel[data-view=closed] #repeatOpen{font-size:14px;letter-spacing:-.03em;padding-inline:2px}}
 #panel #repeatOpen[hidden]+#again{background:var(--key);color:var(--on)}
 @media(max-width:360px),(max-height:605px){
  #tradeResult{padding:15px}
@@ -1152,6 +1151,16 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
 #exit.firstBell{flex-direction:row;gap:5px;white-space:nowrap}
 #exit.firstBell svg{display:block;width:15px;height:15px}
 @media(max-width:380px){#panel #exit.firstBell{font-size:13px;gap:3px}}
+@media(max-width:850px) and (orientation:portrait){
+ #playActions{align-items:stretch}
+ #panel #sling{
+  flex:2.2;
+  min-height:clamp(56px,10vh,84px);
+  min-height:clamp(56px,10dvh,84px);
+  font-size:clamp(17px,4.8vw,20px)
+ }
+ #panel #exit{min-width:clamp(94px,27vw,110px)}
+}
 </style>
 </head>
 <body>
@@ -1267,7 +1276,7 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
    <button id="sling" class="action"><span id="slingText">Hold to charge</span><i id="restBar"></i></button>
    <button id="exit" class="minor"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg><span id="exitText">Exit</span></button>
   </div>
-  <button id="repeatOpen" class="action" hidden>Re-trade</button>
+  <button id="repeatOpen" class="action" hidden>Retrade</button>
   <button id="again" class="action" hidden>Next trade</button>
  </section>
 </div>
@@ -1287,7 +1296,7 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
   <div class="row"><span>Portfolio</span><b id="newBalance"></b></div>
  </div>
  <div id="repeatGroup">
-  <button class="action" id="retrade">Re-trade</button>
+  <button class="action" id="retrade">Retrade</button>
   <div id="repeatInfo"></div>
  </div>
  <div id="nextChoices">
@@ -1383,7 +1392,7 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
 <div id="stockInfo">
  <b id="stockLabel"></b><p id="stockFeel"></p>
  <small><span id="sourceLine"></span><a id="historyLink" target="_blank" rel="noopener noreferrer">ChartExchange</a></small>
- <small>Each new ticker starts at a sampled closing price. The chart, volume and news are simulated. Re-trade uses your previous settings on a new ticker.</small>
+ <small>Each new ticker starts at a sampled closing price. The chart, volume and news are simulated. Retrade uses your previous settings on a new ticker.</small>
  <small>Historical volatility is based on 252 days of returns. The four levels use cutoffs of 26%, 36% and 60%. Data from Mindrative and Slickcharts.</small>
 </div>
 <p><b>Choose your stake.</b> Each tap adds that percentage of your portfolio. For example, tap +10% and +5% to stake 15%. Clear resets the amount. You can also type a dollar amount. Leverage multiplies your position and both gains and losses. A $250 stake at 2× controls $500 of stock. Shares can be fractional. The entry fee is 0.5% of the position, capped at $1 per share.</p>
@@ -1393,7 +1402,7 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
 <p><b>Last shot.</b> If you’re charging at the bell, release before the meter next hits zero. The shot and any rebound finish before you choose whether to stay in the trade.</p>
 <p><b class="gold">A soft hit removes two bars.</b> A hard hit removes one and bounces back if the wall holds. Dots mark previous highs and lows. When no nearby turning point is available, a round price sets the wall.</p>
 <p><b>There’s a pause between shots.</b> Let each flight or rebound finish. Once the price settles, hold during the countdown to charge as soon as it ends.</p>
-<p><b>Watch for news by the power meter.</b> The arrow and bars show the direction and strength of the next push. A rise helps a long and hurts a short.</p>
+<p><b>Watch for news beside the price or power meter.</b> The arrow shows price direction. More bars mean a stronger push. A rise helps a long and hurts a short.</p>
 <p><b>Occasional gaps.</b> A flash crash or short squeeze can move the price between candles. If the new open passes your stop or target, you fill at the opening price. Advance warnings flag the risk without revealing the direction. With On impact, you find out at the open.</p>
 <p><b>First candle.</b> News can hit the first launch. Release to start the clock. Your stop is live immediately. If the first candle closes at or beyond your profit target, it fills at the closing price. An earlier touch alone won’t fill it.</p>
 <p><b>Exit with the button or X.</b> After the first close, you can exit at any time and targets fill on contact. If a wall holds, you must wait for the rebound to finish. Active stops still work. Drag the red stop or tap it to set a price or remove it. Tap + Stop loss to restore the automatic stop. Tap + Set target to place a green line, drag to adjust and tap × to remove it. You can edit these orders before the first charge and between candles. At the end of each candle, exit or ride the next one.</p>
@@ -2311,7 +2320,7 @@ function showTicket(repeat=false){
  dismissTip();hideBar();clearInput();leaveOrder();
  $('looks').hidden=$('rules').hidden=$('journal').hidden=$('resume').hidden=true;
  $('ticket').hidden=false;dlg.classList.add('tradeDialog');
- set('title',edit?'Re-trade':'Start Trade');fillTicket(prior);
+ set('title',edit?'Retrade':'Start Trade');fillTicket(prior);
  dlg.showModal();dlg.scrollTop=0;
 }
 function leaveTicket(){
@@ -2588,7 +2597,7 @@ function openResult(celebrate=false){
  $('repeatGroup').hidden=$('editRepeat').hidden=!repeat;
  $('nextChoices').classList.toggle('solo',!repeat);
  if(repeat){
-  const offer=upcoming();set('retrade','Re-trade $'+offer.symbol);set('repeatOpen','Re-trade $'+offer.symbol);
+  const offer=upcoming();
   set('repeatInfo',side+'  ·  '+money(repeat.stake)+'  ·  '+repeat.leverage+'×  ·  '+Market.style(offer).label);
  }
  set('nextSymbol',account.cash?'View $'+upcoming().symbol:'New $1,000 portfolio');
@@ -2754,7 +2763,7 @@ function flightUpdate(dt){
 }
 // Keep a brief receipt after the impulse, without extending its effect.
 // A new warning always wins and the receipt clears before another charge.
-let recentWire=null;
+let recentWire=null,priceNews=null;
 function rememberNews(e){
  recentWire={owner:g,n:g.n,until:time+1.8,story:{...e,past:true}};
 }
@@ -2772,7 +2781,7 @@ function showNews(e,choose){
  const phase=risk?'risk':gap?'gap':active?'live':e.past?'past':choose?'preview':'forecast';
  const key=[g.n,e.title,phase].join('-');
  const wire=$('wire');
- if(key!==lastEvent){
+ if(key!==lastEvent||!priceNews){
   const impact=active||gap;
   if(risk)ping(330,410,.14,.052);
   else if(gap)ping(up?440:690,up?980:260,.235,.07);
@@ -2788,6 +2797,8 @@ function showNews(e,choose){
   $('strength').hidden=risk||gap;
   const label=risk?'Next open':gap?(up?'Gap up':'Gap down'):active?'Live':e.past?'Just hit':choose?'Next candle':'Next shot';
   const title=risk?'Gap risk':e.title;
+  // Use the same revealed story for the chart and meter, including On impact mode.
+  priceNews={title,label,dir:risk?0:dir,rank:gap||risk?0:e.rank,phase,since:time,below:priceNews?.below??(g.side>0)};
   set('tag',label);
   set('story',title);
   let description=label+'. '+title+'.';
@@ -2815,6 +2826,7 @@ function showNews(e,choose){
   }
  }
  const fraction=active?clamp(1-(Market.elapsed(g)-e.start)/e.span,0,1):risk||gap||e.past?0:1;
+ priceNews.fraction=fraction;
  $('newsLine').style.transform='scaleX('+fraction+')';
 }
 
@@ -2865,6 +2877,7 @@ function update(){
  const waiting=g.rest>0&&!closed,playing=isOpen();
  const flying=g.status==='live'&&g.air,bouncing=Market.rebounding(g);
  const news=playing?wireStory():null;
+ if(!news)priceNews=null;
  const name=g.side>0?'Long':'Short',sum=closed?g.result:profit();
  const last=Market.lastShot(g),terminal=$('panel');
  const side=g.side<0?'short':'long';
@@ -3012,6 +3025,46 @@ function badge(text,x,y,col,fill,sz,align='left',pip=0){
  if(align==='right')x-=w;
  rect(x,y-h/2,w,h,fill,3);label(text,x+8,y+.35,col,sz,700,'left');
  if(pip>0)for(let k=0;k<pip;k++)rect(x+w-11-k*6,y-5,4,10,col,1.5);
+}
+// Draw the alert in chart coordinates so it travels with the quote and
+// never intercepts a drag or pinch. The tutorial uses this same artwork.
+function drawPriceNews(ctx,story,x,y,w,h,age){
+ const {dir,rank,phase,title}=story;
+ const col=dir?tone(dir):gold,small=w<96||h<38;
+ const inset=small?5:8,head=small?10:12,body=small?11.5:14;
+ const live=phase==='live',past=phase==='past';
+ const enter=reduce||past?1:clamp(age/.16,0,1);
+ ctx.save();
+ ctx.translate(Math.round(x+4*(1-enter)**2),Math.round(y));
+ ctx.globalAlpha*=past?.78:.72+.28*enter;
+ function box(x,y,w,h,color,r=0){
+  ctx.fillStyle=color;
+  if(r&&ctx.roundRect){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+  else ctx.fillRect(x,y,w,h);
+ }
+ box(0,0,w,h,col+(live?'ff':'9c'),5);
+ box(1,1,w-2,h-2,dir>0?'#0e302b':dir<0?'#361c28':'#322a1c',4);
+ const row=Math.round(h*.29),bars=rank?14:0;
+ if(dir){
+  const cx=inset+5,cy=row+(reduce?0:dir*2*(1-enter));
+  ctx.beginPath();ctx.moveTo(cx,cy+dir*4.5);ctx.lineTo(cx,cy-dir*4.5);
+  ctx.moveTo(cx-4,cy-dir*.5);ctx.lineTo(cx,cy-dir*4.5);ctx.lineTo(cx+4,cy-dir*.5);
+  ctx.strokeStyle=col;ctx.lineWidth=2;ctx.lineCap=ctx.lineJoin='round';ctx.stroke();
+ }else{
+  ctx.fillStyle=gold;ctx.font=chartFace('!',head+3,750);
+  ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText('!',inset+2,row);
+ }
+ if(rank)for(let i=0;i<3;i++){
+  const size=4+i*3;
+  box(w-inset-13+i*5,row+5-size,3,size,i<rank?col:col+'44',1);
+ }
+ ctx.textBaseline='middle';ctx.textAlign='left';
+ ctx.font=chartFace(story.label,head,650);ctx.fillStyle=col;
+ ctx.fillText(story.label,inset+14,row,w-2*inset-15-bars);
+ ctx.font=chartFace(title,body,680);ctx.fillStyle=white;
+ ctx.fillText(title,inset,Math.round(h*.70),w-2*inset);
+ if(live)box(3,h-2,(w-6)*story.fraction,2,col);
+ ctx.restore();
 }
 function drawStudy(X,step,thick,narrow){
  const h=canvasH-H;
@@ -3223,11 +3276,25 @@ function motionLayer(X,Y,thick,unit,narrow,tiny){
  }
  c.restore();
 }
+// Ease into following once the quote reaches the outer 30% of the plot.
+// Keep 20% clear even on a gap, with enough range to show the next wall.
+const priceMargin=.20;
+function liveFrame(focus,span,price,wall){
+ const distance=Math.abs(wall-price);
+ span=Math.max(span,distance/(1-priceMargin),.1);
+ const offset=(focus-price)/span;
+ const start=.20,travel=.5-priceMargin-start;
+ const eased=Math.abs(offset)<=start?offset:
+  Math.sign(offset)*(start+travel*Math.tanh((Math.abs(offset)-start)/travel));
+ const center=clamp(price+span*eased,wall-span/2,wall+span/2);
+ return {center,span};
+}
 function paint(dt){
  if(!W||!H){resize();if(!W||!H)return}
  const narrow=W<510,tiny=H<295,s=g.side;
  const top=Math.max(toolbar+19,H*.135),bottom=H-(tiny?19:Math.max(28,H*.083));
- const baseX=Math.round(Math.min(W*(narrow?.69:.756),W-(narrow?94:134)));
+ // Keep a consistent lane for the quote, sling arm and news, even at 320px.
+ const baseX=Math.round(Math.min(W*(narrow?.69:.756),W-(narrow?122:140)));
  const step=Math.max(3,baseX/(narrow?12:16)*zoom);
  const thick=clamp(Math.max(step*.87,(narrow?19:25)*Math.min(zoom,1)),4,narrow?39:56);
  const setup=g.status==='setup';
@@ -3270,8 +3337,7 @@ function paint(dt){
   span+=Math.max(0,(hi-lo)*1.12-span)*mix*mix;
   focus=clamp(focus+((lo+hi)*.5-focus)*mix,worldMax-span/2,worldMin+span/2);
  }
- // Constrain the price axis only in follow mode. A saved zoom can
- // increase horizontal detail without moving a wall under the toolbar.
+ // The setup view frames both levels. In a trade, follow the quote.
  let center;
  if(pan)center=pan.price;
  else if(setup){
@@ -3284,10 +3350,9 @@ function paint(dt){
   const balanced=clamp(focus,-span*.28,span*.28);
   center=g.entry+clamp(balanced,hi-span*.5,lo+span*.5);
  }else{
-  const reach=span*(zoom<1?.46:.39);
-  const barrier=Math.max(g.x,g.wall),low=Math.min(g.x,g.wall);
-  span=Math.max(span,(barrier-low)*1.07,.1);
-  center=g.entry+s*clamp(clamp(focus,g.x-reach,g.x+reach),barrier-span/2,low+span/2);
+  const view=liveFrame(focus,span,g.x,g.wall);
+  span=view.span;
+  center=g.entry+s*view.center;
  }
  const mid=(top+bottom)/2,unit=(bottom-top)/span;
  // At the oldest point the first candle's left edge sits at x = 0.
@@ -3296,6 +3361,12 @@ function paint(dt){
  const X=clamp(pan?baseX+(g.n-pan.at)*step:baseX,W*.16,lastX);
  if(pan){
   pan.at=g.n+(baseX-X)/step;
+  // Preserve the user's horizontal pan and scale. Let go of the vertical
+  // axis only while dragging, editing an order, or looking back in history.
+  if(isOpen()&&X<=W&&!gesture&&!orderDrag){
+   const price=g.entry+s*g.x,reach=span*(.5-priceMargin);
+   center=pan.price=clamp(center,price-reach,price+reach);
+  }
   // After a long run, older prices can be entirely outside the live range.
   // Follow the visible wicks only once the live candle has left the screen.
   if(X>W+thick){
@@ -3325,7 +3396,7 @@ function paint(dt){
  for(let p=Math.max(row,Math.ceil(firstPrice/row)*row);p<=lastPrice;p+=row){
   const y=Math.round(P(p))+.5;
   stroke(0,y,W,y,gridInk+'a0');
-  if(y>top+8&&y<H-17&&Math.abs(y-priceY)>28&&Math.abs(y-stopY)>21&&Math.abs(y-barrierY)>20&&(targetY==null||Math.abs(y-targetY)>19))
+  if(y>top+8&&y<H-17&&Math.abs(y-priceY)>(priceNews?76:28)&&Math.abs(y-stopY)>21&&Math.abs(y-barrierY)>20&&(targetY==null||Math.abs(y-targetY)>19))
    label(money(p),W-pad,y-2,'#8396a7',narrow?10.5:12,530,'right');
  }
  for(let x=X%(step*2);x<W;x+=step*2)stroke(x+.5,0,x+.5,H,gridInk+'a0');
@@ -3471,7 +3542,22 @@ function paint(dt){
  const cue=priceY<toolbar+13?'↑ ':priceY>H-15?'↓ ':X>W?'→ ':'';
  const nearLabel=X>W-(narrow?91:110)&&X<W+18&&!cue;
  const lastY=nearLabel?priceY+(priceY>86?-25:25):priceY;
- badge(cue+money(quote(g.x)),W-pad,clamp(lastY,toolbar+15,H-15),'#061019',ink,narrow?13.5:15,'right');
+ const tagY=clamp(lastY,toolbar+15,H-15);
+ badge(cue+money(quote(g.x)),W-pad,tagY,'#061019',ink,narrow?13.5:15,'right');
+ if(priceNews){
+  // Prefer the side opposite the sling. Flip only if the alert runs
+  // out of space, so a moving quote never makes it flicker across the line.
+  const h=Math.min(narrow?40:46,Math.floor((H-toolbar)/2)-20);
+  if(priceNews.below&&tagY+18+h>H-1)priceNews.below=false;
+  else if(!priceNews.below&&tagY-18-h<toolbar+1)priceNews.below=true;
+  const besideArm=showSling&&priceNews.below===(s<0);
+  const clear=besideArm?Math.max(thick*.8,narrow?29:39)+6:thick/2+5;
+  const roomRight=Math.floor(W-pad-X-clear);
+  const w=clamp(roomRight,74,narrow?114:132);
+  const right=roomRight<74?X-clear:W-pad;
+  const y=priceNews.below?tagY+18:tagY-18-h;
+  drawPriceNews(c,priceNews,Math.min(W-pad,right)-w,y,w,h,time-priceNews.since);
+ }
  if(impact&&(impact.hit==='break'||g.recoil>0||g.brake>0)&&impact.age<.74&&!reduce&&Y(impact.level)>0&&Y(impact.level)<H){
   const txt=impact.hit==='break'?'BREAKOUT':impact.hit==='hard'?'REBOUND':'WALL HIT';
   c.globalAlpha=Math.min(1,(.74-impact.age)*4);
@@ -3497,7 +3583,7 @@ function newsOptions(){
  const chosen=isOpen()?g.surprise:surprise;
  $('warn').setAttribute('aria-pressed',!chosen);$('surprise').setAttribute('aria-pressed',!!chosen);
  $('warn').disabled=$('surprise').disabled=isOpen();
- set('newsNote',isOpen()?'You can change timing between trades.':chosen?'News is revealed on release. Pauses stay the same length to keep it a surprise.':'News appears by the power meter before the affected launch. The longer pause gives you time to react.');
+ set('newsNote',isOpen()?'You can change timing between trades.':chosen?'News is revealed on release. Pauses stay the same length to keep it a surprise.':'News appears beside the price and power meter before the affected launch. The longer pause gives you time to react.');
 }
 function chooseTiming(value){
  if(isOpen())return;
@@ -3884,24 +3970,16 @@ function drawLesson(canvas,scene,u){
   }
   charge(p,first||second,u<.5?(u-.22)/.11:(u-.72)/.11,first||second?null:u<.34?'In flight':u<.53?'Rebounding':u<.91?'In flight':'Breakout');
  }else if(scene===3){
-  const base=history(),a=span(.32,.52),fall=span(.52,.85),hold=u>.08&&u<.32;
+  const base=history(),a=span(.32,.74),fall=span(.74,1),hold=u>.08&&u<.32;
   const p=hold?.48*span(.08,.32):0;
-  const y=base-41*ease(a)+73*fall*fall;
-  live(y,a===1?base-41:y,base,p);
-  const alpha=span(0,.09);
-  ctx.globalAlpha=alpha;box(12,8,220,41,'#42232d',6);
-  txt(u<.32?'Next shot':'Live',46,18,11,rose);
-  txt('Earnings miss',46,35,15,'#fff4f6');
-  rule(22,18,36,18,rose,1.6);rule(22,18,22,38,rose,1.6);
-  rule(22,38,36,38,rose,1.6);rule(36,18,36,38,rose,1.6);
-  for(let i=0;i<3;i++)rule(26+i*3,34,26+i*3,34-[6,10,4][i],rose,1.5);
-  rule(174,23,187,35,rose,2);rule(177,35,187,35,rose,2);rule(187,25,187,35,rose,2);
-  for(let i=0;i<3;i++)box(199+8*i,37-(i+1)*6,5,(i+1)*6,i<2?rose:'#763b49',1);
-  ctx.globalAlpha=1;
-  if(u>.35&&u<.91){
+  const y=base-44*ease(a)-32*smooth(span(.35,.60))+15*fall*fall;
+  live(y,a===1?base-76:y,base,p);
+  drawPriceNews(ctx,{dir:1,rank:2,title:'Earnings beat',label:u<.32?'Next shot':u<.74?'Live':'Just hit',
+   phase:u<.32?'forecast':u<.74?'live':'past',fraction:1-a},294,y+18,116,40,u*6.6);
+  if(u>.32&&u<.74){
    for(let i=0;i<4;i++){
-    const v=((u-.35)*3+i*.25)%1;
-    rule(238+18*i,12+v*60,238+18*i,26+v*60,rose+'a8',2.4);
+    const v=(a*1.6+i*.25)%1;
+    rule(238+18*i,112-v*82,238+18*i,99-v*82,mint+'a8',2.4);
    }
   }
   charge(p,hold,(u-.32)/.14,u>=.32?'In flight':null);
@@ -3934,7 +4012,7 @@ const lessons=[
  ['Size your trade','Tap percentages to build your stake. At 2×, $100 controls $200, doubling gains and losses before fees.',6.3],
  ['Build a candle','Hold to charge. The meter swings back at full power. Release to launch up on a long or down on a short.',6.7],
  ['Time the hit','A fast hit can bounce back. Reach the line as the candle slows to knock out two bars instead of one.',6.9],
- ['Watch the news','The arrow shows price direction. More bars mean a stronger push. A drop hurts a long and helps a short.',6.6],
+ ['Watch the news','The arrow beside the price shows direction. More bars mean a stronger push. An earnings beat helps longs and hurts shorts.',6.6],
  ['Set your exits','Stops work immediately. Targets must hold through the first close. After that, they fill on contact or at a gap open.',6.3],
  ['Stay in or cash out','Release your first shot to start the clock. Cash out unlocks at the first bell, then stays open except during rebounds.',6.8]
 ];
