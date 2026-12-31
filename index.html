@@ -66,14 +66,14 @@ header{height:clamp(68px,10vh,90px);flex:none;gap:6px}
 #volTag{font-size:13px;font-weight:560;gap:6px;color:var(--volInk);height:36px;white-space:nowrap}
 #volTag svg{width:14px;height:14px;opacity:.8}
 #volTag:hover,#volTag[aria-expanded=true]{color:white}
-#instrument[data-tier="0"]{--volInk:#64dfbe}
-#instrument[data-tier="1"]{--volInk:#98c7f5}
-#instrument[data-tier="2"]{--volInk:#ffbf69}
-#instrument[data-tier="3"]{--volInk:#ff90a3}
+[data-tier="0"]{--volInk:#64dfbe}
+[data-tier="1"]{--volInk:#98c7f5}
+[data-tier="2"]{--volInk:#ffbf69}
+[data-tier="3"]{--volInk:#ff90a3}
 .volBars{display:flex;gap:2px;align-items:end;height:13px}
 .volBars i{width:3px;background:currentColor}
 .volBars i:nth-child(1){height:30%}.volBars i:nth-child(2){height:51%}.volBars i:nth-child(3){height:75%}.volBars i:nth-child(4){height:100%}
-#instrument[data-tier="0"] i:nth-child(n+2),#instrument[data-tier="1"] i:nth-child(n+3),#instrument[data-tier="2"] i:nth-child(4){opacity:.24}
+[data-tier="0"] .volBars i:nth-child(n+2),[data-tier="1"] .volBars i:nth-child(n+3),[data-tier="2"] .volBars i:nth-child(4){opacity:.24}
 #volTip{position:absolute;top:calc(100% + 7px);left:-2px;z-index:5;width:min(310px,100vw - 40px);border:1px solid #35485a;border-radius:var(--round);background:#131e2b;box-shadow:0 10px 30px #0007;padding:14px;font-size:14px;line-height:1.4}
 #volTip::before{content:"";position:absolute;inset:-10px 0 auto;height:12px}
 .tipTitle{display:flex;align-items:baseline;justify-content:space-between;gap:7px}
@@ -847,6 +847,8 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
 }
 #levHead{margin-top:16px}
 #levHead label{font-size:18px;letter-spacing:-.02em}
+#meterSpeed{margin:0 10px 0 auto;font-size:13px;font-weight:570;color:var(--sub);white-space:nowrap}
+@media(max-width:360px){#meterSpeed{font-size:12px;margin-right:7px}}
 #ratio{font-size:27px;font-weight:720;line-height:1.15;letter-spacing:-.04em}
 #leverageControl{height:80px;--knob:22px}
 #leverage{width:100%;left:0;height:40px;top:0}
@@ -1006,7 +1008,14 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
 #tradeLabel span{padding:3px 8px;background:var(--surface);border-radius:var(--round);font-size:13px;color:var(--sub)}
 #netWin{font-size:clamp(33px,10.5vw,47px);line-height:1.13;font-weight:670;letter-spacing:-.045em;overflow-wrap:anywhere}
 #tradeReturn{font-size:14px;line-height:1.3;color:var(--sub);margin-top:5px;font-weight:510}
-#tradeResult .recap{border-block:1px solid var(--line);text-align:left;padding:14px 1px;margin:23px 0 19px;font-size:14px}
+#tradeResult .recap{border-block:1px solid var(--line);text-align:left;padding:14px 1px;margin:19px 0 14px;font-size:14px}
+#nextPreview{margin:0 1px 14px;font-size:14px;color:var(--sub)}
+#nextTicker{margin-right:auto;color:var(--ink);font-weight:650;font-size:16px}
+#nextVol{display:flex;align-items:center;gap:7px;color:var(--volInk);font-weight:600}
+[data-theme=shift] #nextPreview[data-tier="0"]{--volInk:var(--lime)}
+[data-theme=shift] #nextPreview[data-tier="1"]{--volInk:var(--key)}
+[data-theme=shift] #nextPreview[data-tier="2"]{--volInk:var(--gold)}
+[data-theme=shift] #nextPreview[data-tier="3"]{--volInk:var(--pink)}
 .recap span{color:var(--sub)}
 .recap b{font-weight:620;text-align:right}
 .recap .row+.row{margin-top:10px}
@@ -1020,7 +1029,8 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
 @media(max-width:360px),(max-height:605px){
  #tradeResult{padding:15px}
  #tradeLabel{margin-top:10px}
- #tradeResult .recap{margin:17px 0 14px;padding-block:12px}
+ #tradeResult .recap{margin:12px 0 10px;padding-block:10px}
+ #nextPreview{margin-bottom:10px}
  #tradeResult #retrade{min-height:56px}
 }
 @media(min-width:851px){
@@ -1342,8 +1352,12 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
   <div class="row" id="slipRow" hidden><span id="slipTag"></span><b id="slipValue"></b></div>
   <div class="row"><span>Portfolio</span><b id="newBalance"></b></div>
  </div>
+ <div class="row" id="nextPreview" hidden>
+  <span>Next</span><b id="nextTicker"></b>
+  <span id="nextVol"><span class="volBars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="nextVolName"></span></span>
+ </div>
  <div id="nextChoices">
-  <button class="action repeatTrade" id="retrade" aria-label="Trade again" aria-describedby="repeatInfo">Trade again<small id="repeatInfo">Same settings, new ticker</small></button>
+  <button class="action repeatTrade" id="retrade" aria-label="Trade again" aria-describedby="repeatInfo nextPreview">Trade again<small id="repeatInfo">Same settings</small></button>
   <button class="action" id="nextSymbol">New trade</button>
  </div>
 </dialog>
@@ -1370,7 +1384,7 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
    <button data-pct="1">+1%</button><button data-pct="5">+5%</button><button data-pct="10">+10%</button><button data-pct="20">+20%</button>
   </div>
   <div id="stakeError" role="alert" hidden></div>
-  <div id="levHead" class="row"><label for="leverage">Leverage</label><output id="ratio" for="leverage">1×</output></div>
+  <div id="levHead" class="row"><label for="leverage">Leverage</label><span id="meterSpeed" hidden></span><output id="ratio" for="leverage">1×</output></div>
   <div id="leverageControl">
    <div id="rail"><i></i><i></i><i></i><i></i></div>
    <input id="leverage" type="range" min="1" max="4" step="1" value="1">
@@ -1441,7 +1455,7 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
 <p><b>Choose your stake.</b> Each tap adds that percentage of your portfolio. For example, tap +10% and +5% to stake 15%. Clear resets the amount. You can also type a dollar amount. Leverage multiplies your position and both gains and losses. A $250 stake at 2× controls $500 of stock. Shares can be fractional. The entry fee is 0.5% of the position, capped at $1 per share.</p>
 <p><b>At zero.</b> A closed trade that wipes out your portfolio counts as one bankruptcy. Start again with $1,000 and keep your history. Refills don’t count as profit.</p>
 <p><b>Set your exits.</b> The ticket uses distances from entry, in dollars per share. For a long, the stop goes below entry and the target above. For a short they reverse. The automatic stop is on for every new trade. Tap × to trade without it or + to restore it. A position closes if it loses the full stake. Losses are capped at your stake, even if a price gap jumps over your stop.</p>
-<p><b>Hold the button or Space.</b> Release to launch. Power bounces between 0% and 100%. It speeds up after winning candles and slows after pullbacks. The clock keeps running. Longs launch up, shorts launch down.</p>
+<p><b>Hold the button or Space.</b> Release to launch. Power bounces between 0% and 100%. Higher leverage speeds up the meter. Winning candles speed it up further and pullbacks slow it down. Longs launch up, shorts launch down.</p>
 <p><b>Last shot.</b> If you’re charging at the bell, release before the meter next hits zero. The shot and any rebound finish before you choose whether to stay in the trade.</p>
 <p><b class="gold">A soft hit removes two bars.</b> A hard hit removes one and bounces back if the wall holds. Dots mark previous highs and lows. When no nearby turning point is available, a round price sets the wall.</p>
 <p><b>There’s a pause between shots.</b> Let each flight or rebound finish. Once the price settles, hold during the countdown to charge as soon as it ends.</p>
@@ -1794,11 +1808,15 @@ const Market=(()=>{
   g.stop=cent(g.stop-style(g).buffer);
   restoreMomentum(g,bars);setWall(g,0);beginCandle(g);return g;
  }
- function speed(g){return 1+Math.min(.85,(g.run||0)*.14)}
+ // Add to the streak bonus so that a long 4x run still has a playable sweep.
+ const meterSteps=[0,15,35,60];
+ const meterBonus=leverage=>meterSteps[leverage-1]||0;
+ const streakSpeed=g=>1+Math.min(.85,(g.run||0)*.14);
+ function speed(g){return streakSpeed(g)+meterBonus(g.leverage)/100}
  function resetMeter(g){g.charge=0;g.chargeDir=1;g.cycled=false}
  function beginCandle(g){
   resetMeter(g);
-  g.afterBell=0;g.shot=1;g.rest=g.restTotal=0;g.air=false;g.recoil=0;g.brake=0;
+  g.afterBell=0;g.shot=1;g.rest=g.restTotal=g.recoveryClock=0;g.air=false;g.recoil=0;g.brake=0;
   g.event=eventFor(g.seed,g.n);g.active=null;g.preview=eventFor(g.seed,g.n+1);
  }
  // The candle clock stops at the bell. News and motion still run until
@@ -1861,14 +1879,24 @@ const Market=(()=>{
   if(fromWall)g.v=0;
   g.brake=0;
   g.air=false;g.active=null;g.shot++;resetMeter(g);g.recoil=0;
-  // The next launch is announced here. No market time passes in the read window.
-  if(g.t>period-1.35)g.event=null;
+  // A faster draw spends the saved candle time during the existing pause.
+  // Keep the full news window and freeze the price until the next shot.
+  const readyAt=g.t+(g.recoveryClock||0);
+  if(readyAt>period-1.35)g.event=null;
   const announce=planned(g)&&!g.surprise;
-  g.rest=g.restTotal=announce?2.15:fromWall? .80:1.05;
+  g.rest=g.restTotal=readyAt>=period-1e-7?period-g.t:announce?2.15:fromWall? .80:1.05;
  }
  function step(g,held){
   if(g.status!=='live')return;
-  if(g.rest>0){g.rest=g.rest<=dt+1e-7?0:g.rest-dt;return}
+  if(g.rest>0){
+   g.rest=g.rest<=dt+1e-7?0:g.rest-dt;
+   if(g.recoveryClock>0){
+    const tick=Math.min(dt,g.recoveryClock);
+    g.recoveryClock-=tick;g.t+=tick;
+    if(g.t>=period-1e-7){g.rest=g.recoveryClock=0;finishCandle(g)}
+   }
+   return;
+  }
   if(g.brake>0){
    const left=Math.max(0,g.brake-dt);
    const progress=1-left/g.brakeTotal;
@@ -1893,6 +1921,11 @@ const Market=(()=>{
   const rate=charging?speed(g):1;
   const motionDt=charging?(g.cycled?dt*.03:Math.min(dt*rate,(1-g.charge)*chargeTime)):dt;
   if(charging){
+   // The opening draw is untimed. Even after a full sweep the credit
+   // stays shorter than the shortest pause (0.43s vs 0.80s).
+   if(g.leverage>1&&!g.cycled&&(g.n>1||g.launched>0)){
+    g.recoveryClock=(g.recoveryClock||0)+motionDt*(1/streakSpeed(g)-1/rate);
+   }
    g.charge+=g.chargeDir*dt*rate/chargeTime;
    if(g.charge>=1){g.charge=1;g.chargeDir=-1;g.cycled=true}
    else if(g.charge<=0){g.charge=0;g.chargeDir=1}
@@ -2044,7 +2077,7 @@ const Market=(()=>{
   setWall(g,Math.max(g.x,g.high));g.hp=Math.min(g.hp,hp||2);
   restoreMomentum(g,bars);beginCandle(g);g.air=g.status==='live'&&g.v>0;g.event=null;
  }
- return {profiles,stocks,pick,stockFor,style,dt,period,chargeTime,gravity,clamp,cent,random,rsi,historyFor,freshSeed,swings,eventFor,gapFor,newTrade,news,release,step,rebounding,lastShot,elapsed,next,nextStop,resetStop,speed,opening,upgrade};
+ return {profiles,stocks,pick,stockFor,style,dt,period,chargeTime,gravity,clamp,cent,random,rsi,historyFor,freshSeed,swings,eventFor,gapFor,newTrade,news,release,step,rebounding,lastShot,elapsed,next,nextStop,resetStop,speed,meterBonus,opening,upgrade};
 })();
 const $=s=>document.getElementById(s),chart=$('chart'),c=chart.getContext('2d'),dlg=$('dialog'),sling=$('sling');
 const {cent,clamp}=Market,green='#57efc0',red='#ff6a87',gold='#ffd070',ice='#93d7ff',muted='#a0b4c9',white='#eff7ff';
@@ -2236,8 +2269,8 @@ $('pageNext').onclick=()=>{currentOffset+=pageSize;$('scoreArea').scrollTop=0;re
 $('ranking').onclick=()=>showDialog(false,false,true);
 if(boardLive)window.addEventListener('online',syncScore);
 
-// Stake and leverage set exposure only. Movement is always signed in the
-// player's direction, so both sides use the same settlement arithmetic.
+// Both sides use the same settlement arithmetic. Leverage also changes
+// meter speed, but does not change the force of a matched release.
 const quantity=q=>q.toLocaleString('en-US',{maximumFractionDigits:q<1?5:3});
 const shareCount=position=>position.shares||10;
 function stakeLimit(stake,fee,shares){return -Math.ceil((stake-fee)/shares*100-1e-7)/100}
@@ -2296,7 +2329,9 @@ function refreshTicket(){
   b.setAttribute('aria-label','Add '+b.dataset.pct+'% of portfolio');
  }
  for(const b of $('multiples').children)b.setAttribute('aria-pressed',String(lev===+b.dataset.lev));
- set('ratio',lev+'×');$('leverage').setAttribute('aria-valuetext',lev+' to 1');
+ const bonus=Market.meterBonus(lev),speedLabel=bonus?'Meter '+bonus+'% faster':'';
+ set('meterSpeed',speedLabel);$('meterSpeed').hidden=!bonus;
+ set('ratio',lev+'×');$('leverage').setAttribute('aria-valuetext',lev+' to 1'+(bonus?', '+speedLabel:''));
  $('leverageControl').style.setProperty('--percent',(lev-1)*100/3+'%');
  Array.from($('rail').children).forEach((el,i)=>el.classList.toggle('on',i<lev));
  set('notional',size?money(size.exposure):'—');
@@ -2661,6 +2696,13 @@ function openResult(celebrate=false){
   set('slipValue',change(g.fill.diff)+' vs. order');$('slipValue').style.color=uiTone(g.fill.diff);
  }
  set('newBalance',money(account.cash));
+ $('nextPreview').hidden=!repeat;
+ if(repeat){
+  const next=upcoming();
+  set('nextTicker','$'+next.symbol);
+  set('nextVolName',Market.style(next).label);
+  $('nextPreview').dataset.tier=Market.stockFor(next.symbol).tier;
+ }
  $('retrade').hidden=!repeat;
  $('nextChoices').classList.toggle('solo',!repeat);
  set('nextSymbol',account.cash?'New trade':'New $1,000 portfolio');
@@ -2751,8 +2793,9 @@ function launch(){
 function clearInput(){
  held=false;button=null;
 }
+const closingDuringPause=()=>g.rest>0&&g.t+g.recoveryClock>=Market.period-1e-7;
 function press(id){
- if(g.status==='live'&&g.air)return;
+ if(g.status==='live'&&(g.air||closingDuringPause()))return;
  dismissTip();
  if(orderDrag||stale||demo||dlg.open||!isOpen()||button!==null||time<locked)return;
  if(g.status==='choose'){
@@ -3031,11 +3074,11 @@ function update(){
  sling.classList.toggle('pressed',held&&!waiting&&!flying);
  sling.classList.toggle('flying',flying);
  sling.classList.toggle('bouncing',bouncing);
- sling.setAttribute('aria-disabled',String(flying));
+ sling.setAttribute('aria-disabled',String(flying||closingDuringPause()));
  let task='Hold to charge';
  if(choose)task='Next candle';
  else if(waiting){
-  task=(held?'Queued · ':'Ready in ')+(Math.ceil(g.rest*10)/10).toFixed(1)+'s';
+  task=closingDuringPause()?'Closing candle':(held?'Queued · ':'Ready in ')+(Math.ceil(g.rest*10)/10).toFixed(1)+'s';
   $('restBar').style.transform='scaleX('+(1-g.rest/g.restTotal)+')';
  }else if(flying)task=bouncing?'Rebounding':'In flight';
  else if(last)task=held?'Release':'Tap to launch';
@@ -4144,7 +4187,7 @@ function drawLesson(canvas,scene,u){
 }
 const tour=$('tutorial'),tutorialSeen='pullback_guide_seen_1';
 const lessons=[
- ['Size your trade','Tap percentages to build your stake. At 2×, $100 controls $200, doubling gains and losses before fees.',6.3],
+ ['Size your trade','Tap percentages to build your stake. At 2×, $100 controls $200. Higher leverage speeds up the power meter.',6.3],
  ['Build a candle','Hold to charge. The meter swings back at full power. Release to launch up on a long or down on a short.',6.7],
  ['Time the hit','A fast hit can bounce back. Reach the line as the candle slows to knock out two bars instead of one.',6.9],
  ['Watch the news','The arrow beside the price shows direction. More bars mean a stronger push. An earnings beat helps longs and hurts shorts.',6.6],
