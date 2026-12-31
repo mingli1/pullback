@@ -1555,10 +1555,10 @@ const Market=(()=>{
  // Historical closes are embedded for offline play. Candles and news are simulated.
  // Volatility tiers use the existing 252-session Mindrative snapshot.
  const profiles=[
-  {label:'Steady',  power:.935,carry:.91,kick:.78, contact:.87, buffer:0,  softSpeed:3,   brakeTime:.79},
-  {label:'Balanced',power:1,   carry:1,  kick:1,   contact:1,   buffer:0,  softSpeed:3,   brakeTime:.79},
-  {label:'Volatile',power:1.07,carry:1.1,kick:1.17,contact:1.10,buffer:.35,softSpeed:3.5, brakeTime:.76},
-  {label:'Wild',    power:1.14,carry:1.2,kick:1.35,contact:1.20,buffer:.75,softSpeed:3.75,brakeTime:.76}
+  {label:'Steady',  power:.935,carry:.91,kick:.78, contact:.87, buffer:0,  softSpeed:5,   brakeTime:.79},
+  {label:'Balanced',power:1,   carry:1,  kick:1,   contact:1,   buffer:0,  softSpeed:5.6, brakeTime:.79},
+  {label:'Volatile',power:1.07,carry:1.1,kick:1.17,contact:1.10,buffer:.35,softSpeed:6.8, brakeTime:.76},
+  {label:'Wild',    power:1.14,carry:1.2,kick:1.35,contact:1.20,buffer:.75,softSpeed:7.8, brakeTime:.76}
  ];
  const stocks=[
   ["DUK","Duke Energy",16.6],
@@ -1897,7 +1897,7 @@ const Market=(()=>{
  }
  function heightFactor(g){
   const distance=Math.max(0,g.x);
-  return 1-.35*distance/(distance+20);
+  return 1-.14*distance/(distance+30);
  }
  function release(g){
   if(g.status!=='live'||g.air||g.rest>0||(!g.charge&&(!g.cycled||g.t>=period)))return;
@@ -1905,8 +1905,8 @@ const Market=(()=>{
   g.active=event?{...event,start:elapsed(g)}:null;
   if(event)g.event=null;
   const catalyst=event&&event.sign===g.side&&event.rank===3;
-  const efficiency=1-.28*g.pressure*(catalyst?0.35:1);
-  // Partial draws need enough lift to recover the pullback. Keep full power intact.
+  const efficiency=1-.14*g.pressure*(catalyst?0.35:1);
+  // Limit the combined loss from height and streak to 26.04% of the impulse.
   g.v=Math.min(23,g.v+g.thrust*style(g).power*efficiency*heightFactor(g)*Math.pow(p,2.2));resetMeter(g);g.launched++;
   g.air=true;g.recoil=0;
   return p;
@@ -2008,10 +2008,8 @@ const Market=(()=>{
    // rebounding shot back into the same line before it settles.
    if(g.wallLaunch!==g.launched){
     g.wallLaunch=g.launched;g.hits++;
-    // Preserve each ticker's controlled-hit window and the distinction
-    // between the first three walls and tougher subsequent levels.
-    const soft=g.v<=response.softSpeed;
-    g.hp-=soft?(g.cleared<3?3:2):1;
+    // Controlled arrivals can break any level immediately. Faster hits still wear it down.
+    g.hp-=g.v<=response.softSpeed?3:1;
    }
    if(g.hp<=0){
     g.cleared++;setWall(g,g.wall);
