@@ -957,25 +957,23 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
 #outcome{font-size:22px;letter-spacing:-.035em}
 #tradeLabel{margin:19px 0 7px;font-size:15px;font-weight:610}
 #netWin{font-size:clamp(33px,10.5vw,47px);line-height:1.13;font-weight:670;letter-spacing:-.045em;overflow-wrap:anywhere}
-#tradeReturn,#repeatInfo{font-size:14px;line-height:1.3;color:var(--sub);margin-top:5px;font-weight:510}
+#tradeReturn{font-size:14px;line-height:1.3;color:var(--sub);margin-top:5px;font-weight:510}
 #tradeResult .recap{border-block:1px solid var(--line);text-align:left;padding:14px 1px;margin:23px 0 19px;font-size:14px}
 .recap span{color:var(--sub)}
 .recap b{font-weight:620;text-align:right}
 .recap .row+.row{margin-top:10px}
 #tradeResult .action{margin:0;gap:7px;min-height:50px;font-size:17px}
-#nextChoices{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:17px}
-#nextChoices.solo{grid-template-columns:1fr;margin-top:0}
-#nextChoices:not(.solo) .action,#panel #again:not(:first-child){font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line2);min-height:45px}
-#nextChoices svg{width:18px;height:18px}
-#repeatInfo{font-size:13px;margin-top:8px}
+#nextChoices{display:grid;gap:10px}
+#tradeResult #retrade,#panel #repeatOpen{flex-direction:column;gap:3px;min-height:62px}
+.repeatTrade small{font:530 13px/1.2 var(--sans);letter-spacing:0;opacity:.86}
+#nextChoices:not(.solo) #nextSymbol,#panel #repeatOpen:not([hidden])+#again{color:var(--ink);background:var(--surface);border:1px solid var(--line2)}
 #resultBurst{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
 #resultBurst i{position:absolute;height:9px;width:4px;left:50%;top:30%;border-radius:1px}
-#panel #repeatOpen[hidden]+#again{background:var(--key);color:var(--on)}
 @media(max-width:360px),(max-height:605px){
  #tradeResult{padding:15px}
  #tradeLabel{margin-top:10px}
  #tradeResult .recap{margin:17px 0 14px;padding-block:12px}
- #nextChoices:not(.solo) .action{font-size:14px}
+ #tradeResult #retrade{min-height:56px}
 }
 @media(min-width:851px){
  #frame,[data-theme=shift] #frame,[data-theme=after] #frame{display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,30vw,410px);grid-template-rows:minmax(0,1fr);gap:14px}
@@ -1020,6 +1018,8 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
 @media(max-width:850px){
  #panel[data-view=closed]{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
  #panel[data-view=closed] #summary,#panel[data-view=closed] #result,#panel #repeatOpen[hidden]+#again{grid-column:span 2}
+ #panel #repeatOpen,#panel #again{min-height:58px;font-size:16px}
+ #repeatHint{font-size:12px}
 }
 
 
@@ -1276,7 +1276,7 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
    <button id="sling" class="action"><span id="slingText">Hold to charge</span><i id="restBar"></i></button>
    <button id="exit" class="minor"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg><span id="exitText">Exit</span></button>
   </div>
-  <button id="repeatOpen" class="action" hidden>Next trade</button>
+  <button id="repeatOpen" class="action repeatTrade" aria-label="Trade again" aria-describedby="repeatHint" hidden>Trade again<small id="repeatHint">Same settings</small></button>
   <button id="again" class="action" hidden>New trade</button>
  </section>
 </div>
@@ -1295,12 +1295,8 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
   <div class="row" id="slipRow" hidden><span id="slipTag"></span><b id="slipValue"></b></div>
   <div class="row"><span>Portfolio</span><b id="newBalance"></b></div>
  </div>
- <div id="repeatGroup">
-  <button class="action" id="retrade">Next trade</button>
-  <div id="repeatInfo"></div>
- </div>
  <div id="nextChoices">
-  <button class="action" id="editRepeat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Edit trade</button>
+  <button class="action repeatTrade" id="retrade" aria-label="Trade again" aria-describedby="repeatInfo">Trade again<small id="repeatInfo">Same settings, new ticker</small></button>
   <button class="action" id="nextSymbol">New trade</button>
  </div>
 </dialog>
@@ -1392,7 +1388,7 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
 <div id="stockInfo">
  <b id="stockLabel"></b><p id="stockFeel"></p>
  <small><span id="sourceLine"></span><a id="historyLink" target="_blank" rel="noopener noreferrer">ChartExchange</a></small>
- <small>Each new ticker starts at a sampled closing price. The chart, volume and news are simulated. Tap Next trade to reuse your settings or New trade to review the chart first.</small>
+ <small>Each new ticker starts at a sampled closing price. The chart, volume and news are simulated. Trade again reuses your settings on a new ticker. New trade opens the form so you can make changes first.</small>
  <small>Historical volatility is based on 252 days of returns. The four levels use cutoffs of 26%, 36% and 60%. Data from Mindrative and Slickcharts.</small>
 </div>
 <p><b>Choose your stake.</b> Each tap adds that percentage of your portfolio. For example, tap +10% and +5% to stake 15%. Clear resets the amount. You can also type a dollar amount. Leverage multiplies your position and both gains and losses. A $250 stake at 2× controls $500 of stock. Shares can be fractional. The entry fee is 0.5% of the position, capped at $1 per share.</p>
@@ -2208,7 +2204,7 @@ function readStake(){
 function ticketSize(){
  return sizePosition(account.cash,readStake(),Number($('leverage').value),ticketEntry());
 }
-function automaticDistance(){return cent(5.6+Market.style(ticketMarket()).buffer)}
+function automaticDistance(){return cent(5.6+Market.style(g).buffer)}
 function maxStopFor(size){return Math.min(cent(ticketEntry()-.01),-(size?.lossLimit??-100000))}
 function refreshTicket(){
  const size=ticketSize(),lev=Number($('leverage').value);
@@ -2255,7 +2251,7 @@ function refreshTicket(){
  return size;
 }
 const resultDlg=$('tradeResult'),wide=matchMedia('(min-width:851px)');
-let editingRepeat=false;
+let setupDefaults=null;
 function docked(){return $('ticket').parentNode===$('ticketDock')}
 function syncDock(reset=false){
  if(dlg.open&&dlg.contains($('ticket'))&&!$('ticket').hidden)return;
@@ -2264,7 +2260,7 @@ function syncDock(reset=false){
  if(on){
   const fresh=reset||!docked();
   if(!docked())$('ticketDock').append($('ticket'));$('ticket').hidden=false;
-  if(fresh){fillTicket(null);$('panel').scrollTop=0}
+  if(fresh){fillTicket(setupDefaults);$('panel').scrollTop=0}
  }else if(docked()){
   $('ticket').hidden=true;dlg.insertBefore($('ticket'),$('priceEditor'));
   $('panel').scrollTop=0;
@@ -2285,8 +2281,7 @@ function upcoming(){
  offer={trade:account.n,symbol,seed,entry:bars[bars.length-1][3]};
  return offer;
 }
-function ticketMarket(){return editingRepeat?upcoming():g}
-function ticketEntry(){return ticketMarket().entry}
+function ticketEntry(){return g.entry}
 function repeatSettings(){
  if(g.status!=='closed'||account.cash<=0||stale)return null;
  const entry=upcoming().entry,pct=g.stakePct||0;
@@ -2302,8 +2297,7 @@ function repeatSettings(){
  return size;
 }
 function fillTicket(prior){
- editingRepeat=!!prior;
- set('ticketSymbol','$'+ticketMarket().symbol);set('ticketPrice',money(ticketEntry()));
+ set('ticketSymbol','$'+g.symbol);set('ticketPrice',money(ticketEntry()));
  set('available',money(account.cash)+' available');
  $('funding').hidden=false;$('leverage').value=String(prior?.leverage||1);
  chosenStop=prior?.fixedStop??null;chosenTP=prior?.initialTarget??null;noStop=!!prior?.stopDisabled;
@@ -2312,27 +2306,26 @@ function fillTicket(prior){
   $('stake').value=prior.stake.toFixed(2);refreshTicket();
  }else clearStake();
 }
-function showTicket(repeat=false){
- const edit=repeat===true,prior=edit?repeatSettings():null;
- if(stale||dlg.open||isOpen()||time<locked||(edit?!prior:g.status!=='setup'))return;
+function showTicket(){
+ if(stale||dlg.open||time<locked||g.status!=='setup')return;
  if(account.cash===0){refill();return}
  if(docked()){$('stake').focus();return}
  dismissTip();hideBar();clearInput();leaveOrder();
  $('looks').hidden=$('rules').hidden=$('journal').hidden=$('resume').hidden=true;
  $('ticket').hidden=false;dlg.classList.add('tradeDialog');
- set('title',edit?'Next trade':'Start Trade');fillTicket(prior);
+ set('title','Start Trade');fillTicket(setupDefaults);
  dlg.showModal();dlg.scrollTop=0;
 }
 function leaveTicket(){
  if(!docked())$('ticket').hidden=true;
- editingRepeat=false;dlg.classList.remove('tradeDialog')
+ dlg.classList.remove('tradeDialog')
 }
 function enterTrade(side){
- if((!dlg.open&&!docked())||$('ticket').hidden||stale||time<locked||g.status!==(editingRepeat?'closed':'setup'))return;
- const size=refreshTicket(),repeat=editingRepeat;if(!size)return;
+ if((!dlg.open&&!docked())||$('ticket').hidden||stale||time<locked||g.status!=='setup')return;
+ const size=refreshTicket();if(!size)return;
  size.stopDisabled=noStop;size.fixedStop=noStop?null:chosenStop;size.initialTarget=chosenTP;
  size.stakePct=stakeBase===0&&addedPercent?Math.min(100,addedPercent):0;
- leaveTicket();if(dlg.open)dlg.close();openPosition(side,false,size,repeat);
+ leaveTicket();if(dlg.open)dlg.close();openPosition(side,false,size);
 }
 $('startTrade').onclick=showTicket;
 // A tap just after a pinch can deliver its touch events without a click.
@@ -2594,12 +2587,8 @@ function openResult(celebrate=false){
   set('slipValue',change(g.fill.diff)+' vs. order');$('slipValue').style.color=uiTone(g.fill.diff);
  }
  set('newBalance',money(account.cash));
- $('repeatGroup').hidden=$('editRepeat').hidden=!repeat;
+ $('retrade').hidden=!repeat;
  $('nextChoices').classList.toggle('solo',!repeat);
- if(repeat){
-  const offer=upcoming();
-  set('repeatInfo',side+'  ·  '+money(repeat.stake)+'  ·  '+repeat.leverage+'×  ·  '+Market.style(offer).label);
- }
  set('nextSymbol',account.cash?'New trade':'New $1,000 portfolio');
  resultDlg.showModal();resultDlg.scrollTop=0;
  if(celebrate&&win)winBurst();
@@ -2612,11 +2601,19 @@ $('repeatOpen').onclick=$('retrade').onclick=()=>{
  if(resultDlg.open)resultDlg.close();
  openPosition(g.side,false,size,true);
 };
-$('editRepeat').onclick=()=>{resultDlg.close();showTicket(true)};
-$('nextSymbol').onclick=()=>{resultDlg.close();if(account.cash===0)refill();else prepareMarket()};
+$('again').onclick=$('nextSymbol').onclick=()=>{
+ if(dlg.open||stale||time<locked||g.status!=='closed')return;
+ if(resultDlg.open)resultDlg.close();
+ if(!account.cash){refill();return}
+ // Load the new ticker before opening its ticket. No position is entered
+ // until the player explicitly chooses Long or Short.
+ prepareMarket(false,repeatSettings());
+ if(!docked())showTicket();
+};
 
-function prepareMarket(reuse=false){
+function prepareMarket(reuse=false,prior=null){
  if(dlg.open||stale||time<locked)return;
+ setupDefaults=prior;
  const {symbol,seed}=reuse?g:upcoming();
  series=Market.historyFor(seed,symbol);demo=true;auto=false;
  g=Market.newTrade(seed,1,series,symbol);g.status='setup';g.surprise=surprise;g.fee=0;
@@ -2651,7 +2648,6 @@ function openPosition(side,preview=false,size=null,repeating=false){
  }
  update();syncDock();
 }
-$('again').onclick=()=>account.cash===0?refill():prepareMarket();
 
 function launch(){
  const amount=Market.release(g);
