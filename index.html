@@ -1276,8 +1276,8 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
    <button id="sling" class="action"><span id="slingText">Hold to charge</span><i id="restBar"></i></button>
    <button id="exit" class="minor"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg><span id="exitText">Exit</span></button>
   </div>
-  <button id="repeatOpen" class="action" hidden>Retrade</button>
-  <button id="again" class="action" hidden>Next trade</button>
+  <button id="repeatOpen" class="action" hidden>Next trade</button>
+  <button id="again" class="action" hidden>New trade</button>
  </section>
 </div>
 </main>
@@ -1296,12 +1296,12 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
   <div class="row"><span>Portfolio</span><b id="newBalance"></b></div>
  </div>
  <div id="repeatGroup">
-  <button class="action" id="retrade">Retrade</button>
+  <button class="action" id="retrade">Next trade</button>
   <div id="repeatInfo"></div>
  </div>
  <div id="nextChoices">
   <button class="action" id="editRepeat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Edit trade</button>
-  <button class="action" id="nextSymbol">View chart</button>
+  <button class="action" id="nextSymbol">New trade</button>
  </div>
 </dialog>
 <dialog id="dialog">
@@ -1392,7 +1392,7 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
 <div id="stockInfo">
  <b id="stockLabel"></b><p id="stockFeel"></p>
  <small><span id="sourceLine"></span><a id="historyLink" target="_blank" rel="noopener noreferrer">ChartExchange</a></small>
- <small>Each new ticker starts at a sampled closing price. The chart, volume and news are simulated. Retrade uses your previous settings on a new ticker.</small>
+ <small>Each new ticker starts at a sampled closing price. The chart, volume and news are simulated. Tap Next trade to reuse your settings or New trade to review the chart first.</small>
  <small>Historical volatility is based on 252 days of returns. The four levels use cutoffs of 26%, 36% and 60%. Data from Mindrative and Slickcharts.</small>
 </div>
 <p><b>Choose your stake.</b> Each tap adds that percentage of your portfolio. For example, tap +10% and +5% to stake 15%. Clear resets the amount. You can also type a dollar amount. Leverage multiplies your position and both gains and losses. A $250 stake at 2× controls $500 of stock. Shares can be fractional. The entry fee is 0.5% of the position, capped at $1 per share.</p>
@@ -2320,7 +2320,7 @@ function showTicket(repeat=false){
  dismissTip();hideBar();clearInput();leaveOrder();
  $('looks').hidden=$('rules').hidden=$('journal').hidden=$('resume').hidden=true;
  $('ticket').hidden=false;dlg.classList.add('tradeDialog');
- set('title',edit?'Retrade':'Start Trade');fillTicket(prior);
+ set('title',edit?'Next trade':'Start Trade');fillTicket(prior);
  dlg.showModal();dlg.scrollTop=0;
 }
 function leaveTicket(){
@@ -2600,7 +2600,7 @@ function openResult(celebrate=false){
   const offer=upcoming();
   set('repeatInfo',side+'  ·  '+money(repeat.stake)+'  ·  '+repeat.leverage+'×  ·  '+Market.style(offer).label);
  }
- set('nextSymbol',account.cash?'View $'+upcoming().symbol:'New $1,000 portfolio');
+ set('nextSymbol',account.cash?'New trade':'New $1,000 portfolio');
  resultDlg.showModal();resultDlg.scrollTop=0;
  if(celebrate&&win)winBurst();
 }
