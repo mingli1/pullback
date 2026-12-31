@@ -1218,6 +1218,46 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
  }
  #panel #exit{min-width:clamp(94px,27vw,110px)}
 }
+body:has(#panel[data-view=open]):not(:has(dialog[open])){touch-action:none}
+/* The trade clock lives in the chart header and remains independent
+   of zoom, scale, candle timing, the news position and the price axis. */
+.badges{container-type:inline-size}
+#tradeTimer{display:inline-flex;align-items:center;flex:0 0 auto;gap:7px;font:660 19px/1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.015em;color:var(--chartText);padding:0 12px 0 0;white-space:nowrap}
+#tradeTimer svg{height:21px;width:21px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;color:#8ed8ff}
+#menuTimer{margin:5px 0 10px;color:var(--sub);font-size:14px;text-align:left}
+#menuLeft,#dragTime{font-variant-numeric:tabular-nums;font-weight:680;color:var(--ink)}
+#dragTime{color:#8ed8ff}
+#tradeTimer.ending,#tradeTimer.ending svg,#menuTimer.ending strong,#dragTime.ending,#lessonTimer.ending{color:#ff7c87}
+@container(min-width:770px){
+ #tradeTimer{position:absolute;left:50%;transform:translateX(-50%);padding:0}
+}
+@container(max-width:548px){
+ #tradeTimer{padding-right:5px;gap:5px;font-size:16px}
+ #tradeTimer svg{width:17px;height:17px}
+ #tradeTimer:not([hidden])~#chartControls #zoom{display:none}
+ #tradeTimer:not([hidden])~#chartControls #rsiToggle svg{display:none}
+}
+@container(max-width:381px){
+ #tradeTimer:not([hidden])~#chartControls #resetZoom{display:none}
+ #tradeTimer:not([hidden])~#chartControls{gap:3px}
+ #tradeTimer:not([hidden])~#chartControls #zoomPanel{padding:0 2px}
+ #tradeTimer:not([hidden])~#chartControls #zoomPanel button{width:24px}
+ #tradeTimer{gap:4px;padding:0}
+}
+@container(max-width:317px){
+ #tradeTimer{font-size:15px}
+ #tradeTimer svg{width:15px;height:15px}
+ #tradeTimer:not([hidden])~#chartControls #zoomPanel button{width:21px}
+ #tradeTimer:not([hidden])~#chartControls #rsiToggle{padding:0 3px}
+ #tradeTimer:not([hidden])~#chartControls #follow{width:25px}
+ #volTag svg{display:none}
+}
+@container(max-width:283px){
+ #tradeTimer svg{width:14px;height:14px}
+ #tradeTimer:not([hidden])~#chartControls{gap:2px}
+ #tradeTimer:not([hidden])~#chartControls #zoomPanel button{width:19px}
+}
+@media(max-width:375px){#orderReadout{font-size:12px;gap:6px}#orderReadout span+span{padding-left:6px}}
 </style>
 </head>
 <body>
@@ -1267,7 +1307,7 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
     <span class="value">C <b id="price3"></b></span>
     <span id="priceVolume">Vol <b id="volumeValue"></b></span>
    </div>
-   <div id="orderReadout" hidden><span id="dragQuote"></span><span id="dragNet"></span></div>
+   <div id="orderReadout" hidden><span id="dragQuote"></span><span id="dragNet"></span><span id="dragTime"></span></div>
    <div class="badges">
     <div id="instrument">
      <b id="tickerSymbol"></b>
@@ -1280,6 +1320,10 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
       <div class="tipTitle"><b id="tickerName"></b><span id="volTier"></span></div>
       <div id="volDescription"></div><div id="volHistory"></div><div id="originInfo"></div>
      </div>
+    </div>
+    <div id="tradeTimer" hidden role="timer" aria-label="Time to automatic cash out" title="Time to automatic cash out">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" opacity=".22"/><circle id="tradeArc" cx="12" cy="12" r="10" transform="rotate(-90 12 12)" pathLength="100" stroke-dasharray="100"/><path d="M12 6.7V12l3.6 2.2"/></svg>
+     <span id="tradeLeft">0:30</span>
     </div>
     <div id="chartControls">
      <button id="rsiToggle" aria-pressed="true" aria-label="Toggle RSI chart" title="Relative strength index (I)"><svg viewBox="0 0 24 24"><path d="M2 15l4-2 3-7 5 13 3-9 3 2 2-3"/></svg>RSI</button>
@@ -1363,6 +1407,7 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
 </dialog>
 <dialog id="dialog">
 <div class="row"><h2 id="title">How to play</h2><button class="round" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<div id="menuTimer" hidden>Auto cash out in <strong id="menuLeft"></strong></div>
 <section id="standings" hidden>
  <div id="rankState"><span id="boardBadge">Preview</span><span id="boardInfo" role="status">Only your results are visible on this device.</span></div>
  <div id="scoreArea">
@@ -1455,16 +1500,17 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
 <p><b>Choose your stake.</b> Each tap adds that percentage of your portfolio. For example, tap +10% and +5% to stake 15%. Clear resets the amount. You can also type a dollar amount. Leverage multiplies your position and both gains and losses. A $250 stake at 2× controls $500 of stock. Shares can be fractional. The entry fee is 0.5% of the position, capped at $1 per share.</p>
 <p><b>At zero.</b> A closed trade that wipes out your portfolio counts as one bankruptcy. Start again with $1,000 and keep your history. Refills don’t count as profit.</p>
 <p><b>Set your exits.</b> The ticket uses distances from entry, in dollars per share. For a long, the stop goes below entry and the target above. For a short they reverse. The automatic stop is on for every new trade. Tap × to trade without it or + to restore it. A position closes if it loses the full stake. Losses are capped at your stake, even if a price gap jumps over your stop.</p>
-<p><b>Hold the button or Space.</b> Release to launch. Power bounces between 0% and 100%. Higher leverage speeds up the meter. Winning candles speed it up further and pullbacks slow it down. Longs launch up, shorts launch down.</p>
+<p><b>Hold anywhere or press Space.</b> Release to launch. Power bounces between 0% and 100%. Higher leverage speeds up the meter. Winning candles speed it up further and pullbacks slow it down. Longs launch up, shorts launch down.</p>
+<p><b>30 seconds per trade.</b> The timer starts when you go Long or Short. It runs between candles and in menus. At zero you cash out at the current price, even during a shot.</p>
 <p><b>Last shot.</b> If you’re charging at the bell, release before the meter next hits zero. The shot and any rebound finish before you choose whether to stay in the trade.</p>
-<p><b class="gold">A soft hit removes two bars.</b> A hard hit removes one and bounces back if the wall holds. Dots mark previous highs and lows. When no nearby turning point is available, a round price sets the wall.</p>
+<p><b class="gold">The third hit always breaks the wall.</b> Wider gaps between dashes show a weaker wall. A soft hit can break it sooner. Dots mark previous highs and lows. When no nearby turning point is available, a round price sets the wall.</p>
 <p><b>There’s a pause between shots.</b> Let each flight or rebound finish. Once the price settles, hold during the countdown to charge as soon as it ends.</p>
 <p><b>Watch for news beside the price or power meter.</b> The arrow shows price direction. More bars mean a stronger push. A rise helps a long and hurts a short.</p>
 <p><b>Occasional gaps.</b> A big earnings beat or miss, flash crash or short squeeze can move the price between candles. If the new open passes your stop or target, you fill at the opening price. Advance warnings flag the risk without revealing the direction. With On impact, you find out at the open.</p>
-<p><b>First candle.</b> News can hit the first launch. Release to start the clock. Your stop is live immediately. If the first candle closes at or beyond your profit target, it fills at the closing price. An earlier touch alone won’t fill it.</p>
+<p><b>First candle.</b> News can hit the first launch. Release to start the candle clock. Your stop is live immediately. If the first candle closes at or beyond your profit target, it fills at the closing price. An earlier touch alone won’t fill it.</p>
 <p><b>Exit with the button or X.</b> After the first close, you can exit at any time and targets fill on contact. If a wall holds, you must wait for the rebound to finish. Active stops still work. Drag the red stop or tap it to set a price or remove it. Tap + Stop loss to restore the automatic stop. Tap + Set target to place a green line, drag to adjust and tap × to remove it. You can edit these orders before the first charge and between candles. At the end of each candle, exit or ride the next one.</p>
 <p><b>Explore the chart.</b> Hover over or tap a past candle before you start to inspect its prices and volume. Drag to pan. Scroll, pinch or use + and − to zoom. The crosshair follows the live candle again. Double-tap the chart to reset the view.</p>
-<p><b>RSI</b> tracks momentum over 14 candles. The dashed lines mark 70 (overbought) and 30 (oversold). Sustained moves take more power. A failed push above 70 on a Long or below 30 on a Short rebounds harder. Pullbacks ease the pressure, and big news can give a launch an extra push.</p>
+<p><b>RSI</b> tracks momentum over 14 candles. The dashed lines mark 70 (overbought) and 30 (oversold). The farther the price moves in your favor, the weaker each launch gets, even at full power. A failed push above 70 on a Long or below 30 on a Short rebounds harder. Pullbacks ease the pressure, and big news can give a launch an extra push.</p>
 <p><b>Keyboard</b> Enter opens the ticket. Hold Space to charge. X exits, I shows RSI and R recenters the chart. Use + or − to zoom.</p></details>
 </section>
 <section id="journal" hidden>
@@ -1477,7 +1523,7 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
 </dialog>
 <dialog id="tutorial" aria-labelledby="tutorialHeading" aria-describedby="lessonCopy">
  <div class="lessonHead">
-  <strong id="tutorialHeading">How to play</strong>
+  <strong id="tutorialHeading">How to play</strong><span id="lessonTimer" hidden></span>
   <button id="tutorialSkip">Skip</button>
  </div>
  <div id="lessonTrack" aria-hidden="true"></div>
@@ -1720,6 +1766,12 @@ const Market=(()=>{
   const base=2.7;
   return {typical,step,clearance:cent(Math.max(base,typical*.53)),wickHigh:last[1],wickLow:last[2]};
  }
+ function freshWall(g){
+  g.hp=3;g.wallLaunch=-1;
+ }
+ function wallDashes(remaining){
+  return [8,remaining===1?30:remaining===2?14:4];
+ }
  function setWall(g,after){
   const sign=g.side,from=cent(g.entry+sign*after),context=g.levelContext;
   // A new setup must have room beyond the final candle.
@@ -1743,7 +1795,7 @@ const Market=(()=>{
    chosen={price:Math.max(.01,round),index:-1,source:round<=0?'Price floor':'Round level'};
   }
   g.wall=cent((chosen.price-g.entry)*sign);g.source=chosen.source;
-  g.hp=g.cleared>=3?3:2;
+  freshWall(g);
  }
  function eventFor(seed,n){
   const r=random((seed^Math.imul(0x5b478c3d,n+9))>>>0);
@@ -1843,6 +1895,10 @@ const Market=(()=>{
   if(!e||t<e.start||t>=e.start+e.span)return 0;
   return e.force*e.sign*g.side*Math.sin((t-e.start)/e.span*Math.PI)*Math.PI/(2*e.span);
  }
+ function heightFactor(g){
+  const distance=Math.max(0,g.x);
+  return 1-.35*distance/(distance+20);
+ }
  function release(g){
   if(g.status!=='live'||g.air||g.rest>0||(!g.charge&&(!g.cycled||g.t>=period)))return;
   const p=g.charge,event=planned(g);
@@ -1851,7 +1907,7 @@ const Market=(()=>{
   const catalyst=event&&event.sign===g.side&&event.rank===3;
   const efficiency=1-.28*g.pressure*(catalyst?0.35:1);
   // Partial draws need enough lift to recover the pullback. Keep full power intact.
-  g.v=Math.min(23,g.v+g.thrust*style(g).power*efficiency*Math.pow(p,2.2));resetMeter(g);g.launched++;
+  g.v=Math.min(23,g.v+g.thrust*style(g).power*efficiency*heightFactor(g)*Math.pow(p,2.2));resetMeter(g);g.launched++;
   g.air=true;g.recoil=0;
   return p;
  }
@@ -1947,9 +2003,16 @@ const Market=(()=>{
    g.x=g.target;g.status='target';
   }else if(g.x>=g.wall&&g.v>0){
    const response=style(g);
-   g.lastSpeed=g.v;g.lastHit=elapsed(g);g.hits++;g.x=g.wall;
-   // Faster tickers get a wider window for a controlled two-bar hit.
-   g.hp-=g.v<=response.softSpeed?2:1;
+   g.lastSpeed=g.v;g.lastHit=elapsed(g);g.x=g.wall;
+   // Count at most one test per launch per level. News can push a
+   // rebounding shot back into the same line before it settles.
+   if(g.wallLaunch!==g.launched){
+    g.wallLaunch=g.launched;g.hits++;
+    // Preserve each ticker's controlled-hit window and the distinction
+    // between the first three walls and tougher subsequent levels.
+    const soft=g.v<=response.softSpeed;
+    g.hp-=soft?(g.cleared<3?3:2):1;
+   }
    if(g.hp<=0){
     g.cleared++;setWall(g,g.wall);
     g.v=Math.min(9,g.v*.46+4.1)*response.carry;hit='break';
@@ -2042,7 +2105,7 @@ const Market=(()=>{
    const next=g.side>0?Math.floor(price/grid)*grid+grid:Math.ceil(price/grid)*grid-grid;
    const distance=cent((next-g.entry)*g.side);
    if(cent(distance-to)>=(g.levelContext?.clearance||.01)&&distance<=from&&distance<g.wall){
-    g.wall=distance;g.source='Round level';g.hp=g.cleared>=3?3:2;
+    g.wall=distance;g.source='Round level';freshWall(g);
    }
   }
  }
@@ -2070,15 +2133,21 @@ const Market=(()=>{
   g.stopDisabled=g.stopDisabled===true;
   g.manualStop=!g.stopDisabled&&!!g.manualStop;
   if(g.version===2){
+   if(!Number.isInteger(g.wallLaunch)){
+    // Old saves tracked 2 or 3 pips. Retain damage already dealt.
+    const capacity=g.cleared>=3?3:2;
+    const damage=clamp(capacity-(g.hp||capacity),0,2);
+    freshWall(g);g.hp-=damage;
+    if(damage&&g.air&&g.kind!=='break')g.wallLaunch=g.launched;
+   }
    if(!g.averages||!Number.isFinite(g.pressure))restoreMomentum(g,bars);
    return;
   }
   g.version=2;g.entry=100;g.thrust=20;g.levels=swings(bars,g.side);
-  const hp=g.hp;
-  setWall(g,Math.max(g.x,g.high));g.hp=Math.min(g.hp,hp||2);
+  setWall(g,Math.max(g.x,g.high));
   restoreMomentum(g,bars);beginCandle(g);g.air=g.status==='live'&&g.v>0;g.event=null;
  }
- return {profiles,stocks,pick,stockFor,style,dt,period,chargeTime,gravity,clamp,cent,random,rsi,historyFor,freshSeed,swings,eventFor,gapFor,newTrade,news,release,step,rebounding,lastShot,elapsed,next,nextStop,resetStop,speed,meterBonus,opening,upgrade};
+ return {profiles,stocks,pick,stockFor,style,wallDashes,heightFactor,dt,period,chargeTime,gravity,clamp,cent,random,rsi,historyFor,freshSeed,swings,eventFor,gapFor,newTrade,news,release,step,rebounding,lastShot,elapsed,next,nextStop,resetStop,speed,meterBonus,opening,upgrade};
 })();
 const $=s=>document.getElementById(s),chart=$('chart'),c=chart.getContext('2d'),dlg=$('dialog'),sling=$('sling');
 const {cent,clamp}=Market,green='#57efc0',red='#ff6a87',gold='#ffd070',ice='#93d7ff',muted='#a0b4c9',white='#eff7ff';
@@ -2739,6 +2808,47 @@ function prepareMarket(reuse=false,prior=null){
  chart.setAttribute('aria-label',g.symbol+'. Entry '+money(g.entry)+'. Support '+money(g.bottom)+'. Resistance '+money(g.top)+'.');
  resetView();update();syncDock(true);
 }
+// One real deadline for the whole position. The per-candle bell remains
+// independent, including its pauses and its last-shot grace period.
+const tradeDuration=30000;
+let tradeAlarm=0;
+function scheduleDeadline(){
+ clearTimeout(tradeAlarm);
+ if(!isOpen()||stale)return;
+ if(!Number.isFinite(g.cashOutAt))g.cashOutAt=Date.now()+tradeDuration;
+ const position=g;
+ tradeAlarm=setTimeout(()=>{
+  if(stale||position!==g||!isOpen())return;
+  if(!checkTradeDeadline())scheduleDeadline();
+ },Math.max(0,g.cashOutAt-Date.now()));
+}
+function checkTradeDeadline(){
+ if(stale||!isOpen()||!Number.isFinite(g.cashOutAt)||Date.now()<g.cashOutAt)return false;
+ // If a background tab wakes after another tab closed the same trade,
+ // do not credit its proceeds twice or replace the more recent balance.
+ try{
+  const other=JSON.parse(localStorage.getItem(storeKey));
+  if(other&&Number.isFinite(other.revision)&&other.revision>account.revision){
+   stale=true;clearInput();location.reload();return true;
+  }
+ }catch{}
+ if(tour.open)stopLesson();
+ if(dlg.open){stopRepeating();dlg.close()}
+ closeTrade('30s time limit');
+ return true;
+}
+function renderTradeClock(){
+ const active=isOpen()&&!stale;
+ $('tradeTimer').hidden=!active;
+ $('menuTimer').hidden=!active;
+ $('lessonTimer').hidden=!active;
+ if(!active)return;
+ const left=clamp(g.cashOutAt-Date.now(),0,tradeDuration);
+ const label='0:'+String(Math.ceil(left/1000)).padStart(2,'0');
+ set('tradeLeft',label);set('menuLeft',label);set('dragTime',label);set('lessonTimer',label);
+ $('tradeArc').setAttribute('stroke-dashoffset',(100-left/300).toFixed(2));
+ for(const id of ['tradeTimer','menuTimer','dragTime','lessonTimer'])$(id).classList.toggle('ending',left<=5000);
+}
 function openPosition(side,preview=false,size=null,repeating=false){
  if(isOpen()||dlg.open||stale||time<locked||(!preview&&!size))return;
  if(g.status==='closed'&&!repeating){prepareMarket();return}
@@ -2761,7 +2871,7 @@ function openPosition(side,preview=false,size=null,repeating=false){
   const recent=account.pastCloses[g.symbol]||[];
   account.pastCloses[g.symbol]=[g.entry,...recent].slice(0,20);
   account.lastSetup={price:g.entry,symbol:g.symbol};
-  unlock();ping(440,650);save()
+  scheduleDeadline();unlock();ping(440,650);save()
  }
  update();syncDock();
 }
@@ -2791,11 +2901,14 @@ function launch(){
  }
  held=false;
 }
+let surfaceHold=null;
 function clearInput(){
+ surfaceHold=null;
  held=false;button=null;
 }
 const closingDuringPause=()=>g.rest>0&&g.t+g.recoveryClock>=Market.period-1e-7;
 function press(id){
+ if(checkTradeDeadline())return;
  if(g.status==='live'&&(g.air||closingDuringPause()))return;
  dismissTip();
  if(orderDrag||stale||demo||dlg.open||!isOpen()||button!==null||time<locked)return;
@@ -2803,6 +2916,7 @@ function press(id){
   const a=quote(g.open),b=quote(g.x),high=quote(g.high),low=quote(g.low);
   series.push([a,Math.max(a,b,high,low),Math.min(a,b,high,low),b,Math.min(2,Math.abs(a-b)/3+.75)]);
   if(series.length>256)series.shift();
+  const gestureHold=surfaceHold;
   Market.next(g);resetView();
   if(g.gap){
    const gap=g.gap;
@@ -2816,12 +2930,21 @@ function press(id){
    }
    if(g.status==='floor'){closeTrade('Price floor reached');return}
   }
-  save();update();locked=time+.18;return;
+  locked=time+.18;
+  if(id!=='click'){
+   button=id;
+   if(gestureHold?.id===id){
+    surfaceHold=gestureHold;
+    surfaceHold.n=g.n;
+   }
+  }
+  save();update();return;
  }
  if(g.status==='armed'){hideBar();g.status='live'}
  unlock();button=id;held=true;save();update();
 }
 function release(id){
+ if(checkTradeDeadline())return;
  if(button!==id||id===null)return;
  button=null;
  if(g.status==='live'&&!dlg.open){if(!g.air&&!g.rest)launch();else held=false;save()}
@@ -2830,6 +2953,7 @@ function release(id){
 function closeTrade(reason){
  dropOrder(true);
  if(demo||stale||g.status==='closed')return;
+ clearTimeout(tradeAlarm);tradeAlarm=0;
  clearInput();const p=profit(),bal=cent(account.cash+p);
  if(g.gap&&g.gap.through){
   g.fill={price:quote(g.x),order:quote(g.gap.order),diff:cent(p-netAt(g.gap.order))};
@@ -2845,6 +2969,7 @@ function closeTrade(reason){
  update();paint(1);openResult(true);
 }
 function exit(){
+ if(checkTradeDeadline())return;
  if(!dlg.open&&isOpen()&&!Market.opening(g)&&!Market.rebounding(g))closeTrade(g.side>0?'Long closed':'Short covered');
 }
 function flightUpdate(dt){
@@ -2988,7 +3113,7 @@ function showInstrument(){
  set('stockFeel',description);set('volDescription',description);
 }
 function update(){
- showInstrument();
+ renderTradeClock();showInstrument();
  const closed=g.status==='closed'&&!demo,setup=g.status==='setup',choose=g.status==='choose',armed=g.status==='armed';
  const waiting=g.rest>0&&!closed,playing=isOpen();
  const flying=g.status==='live'&&g.air,bouncing=Market.rebounding(g);
@@ -3580,8 +3705,9 @@ function paint(dt){
  function drawWall(price,y,col,isTarget){
   if(y<14||y>H-9)return;
   rect(0,y-5,W,10,col+'13');
-  if(isTarget&&!setup)for(let x=0;x<W;x+=12)stroke(x,y+4,x+4,y-4,col+'44',1.7);
-  stroke(0,y,W,y,col,1.6,[8,4]);
+  const dashes=Market.wallDashes(isTarget&&!setup?g.hp:3);
+  if(isTarget&&!setup)for(let x=0;x<W;x+=dashes[0]+dashes[1])stroke(x,y+4,x+4,y-4,col+'44',1.7);
+  stroke(0,y,W,y,col,1.6,dashes);
   const hi=s===1?isTarget:!isTarget;
   for(let j=1;j<series.length-1;j++){
    const xx=X-thick*.8-(j+1)*step;
@@ -3788,7 +3914,7 @@ function showDialog(ledger=false,styles=false,ranking=false){
  if(dlg.open||stale)return;
  const live=isOpen();
  dropOrder(true);leaveOrder();clearInput();
- set('title',ranking?'Leaderboard':styles?'Terminal colors':ledger?'Portfolio':live?'Paused':'How to play');
+ set('title',ranking?'Leaderboard':styles?'Terminal colors':ledger?'Portfolio':live?'Chart paused':'How to play');
  set('resume',live?'Resume':'Back to chart');
  $('looks').hidden=!styles;$('rules').hidden=ledger||styles||ranking;$('journal').hidden=!ledger;
  if(ranking)startBoard();
@@ -3806,6 +3932,97 @@ function prevent(e){if(e.cancelable)e.preventDefault()}
 function track(el,id){
  try{if(el.setPointerCapture)el.setPointerCapture(id)}catch{}
 }
+
+ // A stationary press anywhere in the game shares the sling's input path.
+ // Give a chart gesture a brief head start before spending any charge.
+ const surfacePointers=new Set();
+ const independentControl='button, input, select, textarea, label, a, summary, dialog, [role=button], [contenteditable=true], #volTip';
+ function cancelSurface(){
+  const a=surfaceHold;
+  if(!a)return;
+  surfaceHold=null;
+  if(button!==a.id)return;
+  clearInput();
+  if(g.status==='live'&&!g.air&&!Market.lastShot(g)){
+   g.charge=0;g.chargeDir=1;g.cycled=false;
+   // If a first hold turns into a pan or pinch, undo only its provisional draw.
+   if(a.armed&&a.trade===g&&a.n===g.n)Object.assign(g,a.armed);
+   if(!stale&&!dlg.open)save();
+  }
+ }
+ function beginSurface(id,pt,target,mouse){
+  surfacePointers.add(id);
+  if(surfacePointers.size>1){cancelSurface();return}
+  if(!isOpen()||button!==null||stale||dlg.open||tour.open||resultDlg.open||
+     !volTip.hidden||target.closest?.(independentControl)||orderDrag||time<locked)return;
+  if(g.status==='live'&&(g.air||closingDuringPause()))return;
+  const overChart=target===chart;
+  if(overChart&&orderAt(coords(pt),mouse))return;
+  surfaceHold={id,x:pt.clientX,y:pt.clientY,overChart,trade:g,n:g.n,start:time+(overChart?(g.status==='choose'?.19:.09):0),started:false};
+  if(!overChart)advanceSurface();
+ }
+ function beforeDraw(){return {status:g.status,x:g.x,high:g.high,low:g.low,v:g.v,t:g.t,recoveryClock:g.recoveryClock}}
+ function advanceSurface(){
+  if(g.status==='armed'&&button!==null&&time>=locked){
+   const id=button;button=null;
+   if(surfaceHold?.id===id)surfaceHold.armed=beforeDraw();
+   press(id);
+  }
+  const a=surfaceHold;
+  if(!a||a.started||time<a.start)return;
+  if(!isOpen()||g!==a.trade||g.n!==a.n||dlg.open||tour.open||resultDlg.open||stale||orderDrag||button!==null){
+   cancelSurface();return;
+  }
+  a.started=true;
+  if(g.status==='armed')a.armed=beforeDraw();
+  press(a.id);
+  if(button!==a.id)surfaceHold=null;
+ }
+ function surfaceMove(id,p){
+  const a=surfaceHold;
+  if(a&&a.id===id&&a.overChart&&Math.hypot(p.clientX-a.x,p.clientY-a.y)>=10)cancelSurface();
+ }
+ function endSurface(id,pt,cancel){
+  surfacePointers.delete(id);
+  if(surfaceHold?.id!==id)return;
+  if(cancel){cancelSurface();return}
+  surfaceMove(id,pt);
+  if(surfaceHold?.id!==id)return;
+  surfaceHold=null;
+  if(button===id)release(id);
+ }
+ // Distinct identifiers prevent a gesture from releasing the dedicated button.
+ if(window.PointerEvent){
+  window.addEventListener('pointerdown',e=>{
+   if(e.button!==0)return;
+   beginSurface('area'+e.pointerId,e,e.target,e.pointerType==='mouse');
+   if(surfaceHold&&!surfaceHold.overChart)track(e.target,e.pointerId);
+  },true);
+  window.addEventListener('pointermove',e=>surfaceMove('area'+e.pointerId,e),true);
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])
+   window.addEventListener(type,e=>endSurface('area'+e.pointerId,e,type!=='pointerup'),true);
+ }else{
+  let touchAt=-Infinity;
+  window.addEventListener('touchstart',e=>{
+   touchAt=performance.now();
+   for(const t of e.changedTouches)beginSurface('finger'+t.identifier,t,t.target||e.target,false);
+   if(surfaceHold)prevent(e);
+  },{capture:true,passive:false});
+  window.addEventListener('touchmove',e=>{for(const t of e.changedTouches)surfaceMove('finger'+t.identifier,t)},true);
+  for(const type of ['touchend','touchcancel'])window.addEventListener(type,e=>{
+   for(const t of e.changedTouches)endSurface('finger'+t.identifier,t,type==='touchcancel');
+  },true);
+  window.addEventListener('mousedown',e=>{
+   if(e.button===0&&performance.now()-touchAt>700)beginSurface('areaMouse',e,e.target,true);
+  },true);
+  window.addEventListener('mousemove',e=>surfaceMove('areaMouse',e),true);
+  window.addEventListener('mouseup',e=>endSurface('areaMouse',e,false),true);
+ }
+ function abandonSurface(){surfacePointers.clear();cancelSurface()}
+ window.addEventListener('blur',abandonSurface);
+ document.addEventListener('visibilitychange',abandonSurface);
+ window.addEventListener('contextmenu',e=>{if(surfaceHold)prevent(e)});
+
 function cancelHold(id){
  if(button===id){clearInput();if(isOpen()&&!dlg.open)showDialog()}
 }
@@ -3855,7 +4072,9 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>{if(e.code==='Space')release('key')});
 window.addEventListener('blur',()=>{if(!demo&&g.status==='live')showDialog()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!demo&&g.status==='live')showDialog()});
-window.addEventListener('pagehide',()=>{if(isOpen())save()});
+window.addEventListener('pagehide',()=>{if(isOpen()&&!checkTradeDeadline())save()});
+window.addEventListener('pageshow',checkTradeDeadline);
+document.addEventListener('visibilitychange',checkTradeDeadline);
 window.addEventListener('storage',e=>{
  if(e.key!==storeKey||!e.newValue||stale)return;
  stale=true;if(resultDlg.open)resultDlg.close();stopLesson();leaveBoard();dropOrder(true);leaveOrder();leaveTicket();clearInput();
@@ -3863,6 +4082,7 @@ window.addEventListener('storage',e=>{
  set('resume','Reload latest trade');if(!dlg.open)dlg.showModal()
 });
 function setZoom(v,saveValue=true,focus=null){
+ cancelSurface();
  hideBar();
  const old=frameView;
  zoom=clamp(Math.round(v*100)/100,.25,2.5);
@@ -3969,7 +4189,7 @@ function dragChart(){
  if(now.gap&&start.gap){
   setZoom(start.initial*now.gap/start.gap,false);
   if(!start.manual)return;
- }else if(!start.moved&&Math.hypot(dx,dy)<4)return;
+ }else if(!start.moved&&Math.hypot(dx,dy)<(isOpen()?10:4))return;
  hideBar();start.moved=true;
  const k=zoom/v.z,shiftY=start.y<=H?dy:0;
  const x=start.x+(v.X-start.x)*k+dx;
@@ -4079,7 +4299,7 @@ function drawLesson(canvas,scene,u){
   ctx.globalAlpha=1;return closes[count];
  }
  function mark(y,caption,col,blocks=0){
-  rule(0,y,420,y,col,1.5,[6,5]);
+  rule(0,y,420,y,col,1.5,blocks?Market.wallDashes(blocks):[6,5]);
   ctx.font='600 15px '+amountFace;
   const size=ctx.measureText(caption).width+18+(blocks?blocks*7+4:0);
   box(11,y-13,size,26,bg,5);box(11,y-13,size,26,col+'29',5);
@@ -4178,6 +4398,7 @@ function drawLesson(canvas,scene,u){
   if(more)bar(250,base-18,y,y-5*second,base-15,18);
   const gain=(base-y)/5-1;
   box(13,12,116,41,'#173832');txt((gain>0?'+':'−')+'$'+Math.abs(gain).toFixed(2),71,32,22,mint,'center',670);
+  if(!done)txt('0:'+String(Math.ceil(30*(1-u))).padStart(2,'0'),375,26,20,white,'center',650);
   if(done){mark(y,'Closed',mint);txt('Portfolio',18,210,17,sub);txt('$1,007.40',399,210,25,mint,'right',680)}
   else{
    button(15,187,222,44,more?'Hold to charge':'Next candle',true);
@@ -4189,11 +4410,11 @@ function drawLesson(canvas,scene,u){
 const tour=$('tutorial'),tutorialSeen='pullback_guide_seen_1';
 const lessons=[
  ['Size your trade','Tap percentages to build your stake. At 2×, $100 controls $200. Higher leverage speeds up the power meter.',6.3],
- ['Build a candle','Hold to charge. The meter swings back at full power. Release to launch up on a long or down on a short.',6.7],
- ['Time the hit','A fast hit can bounce back. Reach the line as the candle slows to knock out two bars instead of one.',6.9],
+ ['Build a candle','Hold anywhere to charge. Release to launch up on a long or down on a short. The meter swings back at full power.',6.7],
+ ['Time the hit','Gaps widen after each bounce. The third hit breaks the wall. Reach it as the candle slows to break through sooner.',6.9],
  ['Watch the news','The arrow beside the price shows direction. More bars mean a stronger push. An earnings beat helps longs and hurts shorts.',6.6],
  ['Set your exits','Stops work immediately. Targets must hold through the first close. After that, they fill on contact or at a gap open.',6.3],
- ['Stay in or cash out','Release your first shot to start the clock. Cash out unlocks at the first bell, then stays open except during rebounds.',6.8]
+ ['Stay in or cash out','Cash out after the first candle or keep going. The chart timer closes your trade automatically at 30 seconds.',6.8]
 ];
 let sceneIndex=0,sceneClock=0,tourPlaying=false,tourFinished=false,lessonTime=0,lessonFrame=0;
 if(typeof tour.showModal!=='function'){
@@ -4279,9 +4500,10 @@ tour.addEventListener('keydown',e=>{
  else if(e.key==='Escape'){e.preventDefault();stopLesson()}
 });
 function frame(t){
+ if(isOpen()&&!stale){checkTradeDeadline();if(dlg.open||tour.open)renderTradeClock()}
  const dt=Math.max(0,Math.min(.075,(t-prev)/1000));prev=t;
  if(!dlg.open&&!tour.open&&!resultDlg.open&&!document.hidden){
-  time+=dt;if(snap&&time-snap.t>.31)snap=null;
+  time+=dt;advanceSurface();if(snap&&time-snap.t>.31)snap=null;
   glow=Math.max(0,glow-dt);shatter=Math.max(0,shatter-dt);
   if(impact)impact.age+=dt;
   if(freeze>0){freeze-=dt;if(freeze<=0)prepareMarket(true)}
@@ -4299,8 +4521,12 @@ setZoom(zoom,false);setRsi(showRsi,false);
 if(account.pending){
  g=account.pending.g;series=account.pending.series;Market.upgrade(g,series);
  if(!Number.isFinite(g.lossLimit))g.lossLimit=stakeLimit(g.stake??account.cash,g.fee||0,shareCount(g));
- demo=false;resetView();update();paint(1);
- if(g.status==='live')showDialog();
+ demo=false;resetView();
+ scheduleDeadline();
+ if(!checkTradeDeadline()){
+  save();update();paint(1);
+  if(g.status==='live')showDialog();
+ }
 }else prepareMarket();
 resize();paint(1);$('boot').hidden=true;initLesson();
 if(boardLive)syncScore();
