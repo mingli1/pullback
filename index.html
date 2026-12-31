@@ -1071,27 +1071,24 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
  }
  #panel #exit{min-width:clamp(94px,27vw,110px)}
 }
-/* The striped window and solid center stay legible on both launch gradients. */
-#meterArea{--good:#9674fb;--perfect:#f4fbff;--mark:#0b1122}
-#zoneBand,#zoneCenter{position:absolute;pointer-events:none;box-sizing:border-box;border-radius:3px}
-#zoneBand,.goodSample{background:repeating-linear-gradient(125deg,#ffffff38 0 2px,transparent 2px 5px),var(--good)}
-#zoneBand{inset:-2px auto -2px 0;box-shadow:0 0 0 1.5px var(--mark)}
-#zoneCenter{inset:-3px auto -3px 0;background:var(--perfect);box-shadow:0 0 0 1px var(--mark),0 0 10px #eff6ff6b}
-#panel #pointer,#panel.charging #pointer{height:calc(100% + 14px);top:-7px;width:3px;background:#fff;box-shadow:0 0 0 1.5px #10141f,0 0 5px #0006}
-#zoneKey{display:flex;gap:13px;align-items:center;height:18px;margin-top:11px;font-size:13px;color:var(--sub);font-weight:580}
-#zoneKey span{display:flex;align-items:center;gap:5px}
-#zoneKey i{display:inline-block;width:12px;height:10px;border-radius:2px}
-#zoneKey .perfectSample{background:var(--perfect);box-shadow:inset 0 0 0 1px #24354955}
-#zoneFeedback{font-size:14px;line-height:1;letter-spacing:-.01em;margin-left:auto;color:var(--ink);white-space:nowrap;font-weight:670}
-#zoneFeedback[data-grade=good]{color:#c5aeff}
-[data-theme=shift] #zoneFeedback[data-grade=good]{color:#6142ac}
-#zoneFeedback[data-grade=perfect]{color:var(--lime)}
-#zoneFeedback[data-grade=late],#zoneFeedback[data-grade=early]{color:var(--sub)}
-@media(max-width:850px),(max-height:650px){
- #zoneKey{margin-top:8px;gap:10px;height:15px;font-size:12px}
+/* The timing regions share the edges and colors of the power track. */
+#panel #gauge{--window:#138571;--hot:#94ffe0;--edge:#65eac4;--shadow:#082a29}
+#panel[data-side=short] #gauge{--window:#b94263;--hot:#ffd0b9;--edge:#ff9a9f;--shadow:#42172b}
+#panel #marks{height:28%;top:auto;bottom:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#ffffff40 calc(10% - 1px) 10%)}
+[data-theme=shift] #panel #marks{background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#12283844 calc(10% - 1px) 10%)}
+#zoneTrack,#zoneBand,#zoneCenter{position:absolute;pointer-events:none;box-sizing:border-box;top:0;bottom:0}
+#zoneTrack{inset:0;overflow:hidden;border-radius:inherit}
+#zoneBand{background:linear-gradient(180deg,#ffffff15,transparent 70%),var(--window);box-shadow:inset 1px 0 var(--edge),inset -1px 0 var(--edge),0 0 0 1px var(--shadow)}
+#zoneCenter{background:linear-gradient(180deg,#ffffff45,transparent 60%),var(--hot);box-shadow:0 0 10px var(--edge)}
+#panel #pointer,#panel.charging #pointer{height:calc(100% + 8px);top:-4px;width:3px;border-radius:1.5px;background:#fff;box-shadow:0 0 0 1.5px #0b151b,0 0 5px #0005}
+#zoneFeedback{font:650 14px/1.1 var(--sans);letter-spacing:0;color:var(--sub);white-space:nowrap}
+#zoneFeedback:empty,#lastShot:not([hidden])+#zoneFeedback{display:none}
+#zoneFeedback[data-grade=good]{color:var(--accent)}
+#zoneFeedback[data-grade=perfect]{color:var(--ink)}
+@media(max-width:850px){
  #zoneFeedback{font-size:13px}
+ #instruments.signal #zoneFeedback{display:none}
 }
-@media(max-width:355px){#zoneKey{gap:7px;font-size:11px}#zoneFeedback{font-size:12px}}
 </style>
 </head>
 <body>
@@ -1185,16 +1182,12 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
     <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" stroke="var(--line)" stroke-width="2.5"/><path d="M40 17v46" stroke-width="2.5"/><rect id="bellBody" x="31" width="18" rx="2" fill="currentColor" stroke="none"/></svg>
    </div>
    <div id="meterArea">
-    <div class="meterTitle"><div>Power <strong id="pct">0%</strong></div><span id="lastShot" role="status" hidden>Last shot</span>
+    <div class="meterTitle"><div>Power <strong id="pct">0%</strong></div><span id="lastShot" role="status" hidden>Last shot</span><b id="zoneFeedback" role="status"></b>
       <span id="dial" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36"/><circle id="dialArc" cx="40" cy="40" r="36" pathLength="100" stroke-dasharray="100"/><circle id="timerMarks" cx="40" cy="40" r="36" pathLength="100"/></svg><span id="dialTime"></span></span></div>
-    <div id="gauge" role="meter" aria-label="Launch power" aria-valuemin="0" aria-valuemax="100" aria-describedby="zoneKey">
+    <div id="gauge" role="meter" aria-label="Launch power" aria-valuemin="0" aria-valuemax="100">
      <div id="fill"></div><div id="discharge"></div><div id="marks"></div>
-     <div id="zoneBand" hidden><div id="zoneCenter"></div></div>
+     <div id="zoneTrack"><div id="zoneBand" hidden><div id="zoneCenter"></div></div></div>
      <div id="pointer"></div>
-    </div>
-    <div id="zoneKey">
-     <span><i class="goodSample"></i>Good</span><span><i class="perfectSample"></i>Perfect</span>
-     <b id="zoneFeedback" role="status"></b>
     </div>
    </div>
    
@@ -1292,9 +1285,9 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
 <p><b>Risk.</b> You can lose your entire stake. If it runs out, the trade closes.</p>
 <p><b>Hold the button or Space.</b> Release to launch up on a long or down on a short. Power swings back at 100%. Winning candles speed up the meter and pullbacks slow it down.</p>
 <p><b>Last shot.</b> If you’re charging at the bell, release before the meter next hits zero. The shot and any rebound finish before you choose whether to stay in the trade.</p>
-<p><b>Aim for white.</b> Perfect breaks the first wall you reach. The striped purple zone is Good. A Good hit has a 75% chance to break a fresh wall. If it holds, it cracks and the next Good hit breaks it. A distant wall may take several shots to reach.</p>
+<p><b>Aim for the bright center.</b> A Perfect hit breaks the first wall you reach. The shaded sides count as Good. A Good hit has a 75% chance to break a fresh wall. If it holds, it cracks and the next Good hit breaks it. A distant wall may take several shots to reach.</p>
 <p><b>News boost.</b> Bullish news helps Long break resistance. Bearish news helps Short break support. Stronger headlines widen both timing zones more. With “On impact” selected, the boost appears on release.</p>
-<p><b>Watch the zones.</b> They shift with wall distance and volatility. Long winning streaks narrow them. Too little power gives a weaker launch. Too much can send you bouncing back.</p>
+<p><b>Watch the zones.</b> Each successful shot and a bigger open profit speed up the meter. The zones start to drift as the pace climbs. Release early and you lose momentum. Overshoot and the wall can knock you back harder.</p>
 <p><b>There’s a pause between shots.</b> Let each flight or rebound finish. Once the price settles, hold during the countdown to charge as soon as it ends.</p>
 <p><b>Watch for news beside the price or power meter.</b> The arrow shows price direction. More bars mean a stronger push. A rise helps a long and hurts a short.</p>
 <p><b>First candle.</b> Release to start the clock. News can hit your first shot. Major events can also make the price jump between candles.</p>
@@ -1643,8 +1636,40 @@ const Market=(()=>{
   g.volumeUnit=Math.max(1,...bars.map(b=>b[4]));
   restoreMomentum(g,bars);setWall(g,0);beginCandle(g);return g;
  }
- function speed(g){return 1+Math.min(.85,(g.run||0)*.14)}
- function resetMeter(g){g.charge=0;g.chargeDir=1;g.cycled=false;g.sweep=null}
+ // Lock the tempo at the start of each draw. Profit is measured on the
+ // position so switching sides or splitting a stake doesn't change the pace.
+ function speed(g){
+  if(g.drawRate)return g.drawRate;
+  const gain=g.stake&&g.shares?(g.x*g.shares-(g.fee||0))/g.stake:g.x/g.entry;
+  const profit=clamp((gain-.015)*12,0,1.15);
+  return 1+Math.min(2.3,(g.chain||0)*.8+(g.run||0)*.36+profit);
+ }
+ function resetMeter(g){
+  g.charge=0;g.chargeDir=1;g.cycled=false;g.sweep=null;
+  g.drawRate=0;g.drawTime=0;g.drift=null;
+ }
+ const driftSpan=rate=>.13*clamp((rate-1.45)/1.6,0,1);
+ const maxHz=1.65;
+ function startDraw(g,rate){
+  g.drawRate=rate;g.drawTime=0;
+  // Saved draws from before the streak update have no starting quote.
+  // Let them finish without a new movement pattern or a partial draw cap.
+  if(g.charge>0||g.cycled){g.drawStart=null;return}
+  g.drawStart=g.x;
+  if(rate<=1.45)return;
+  // Independent of the headline and wall rolls. A saved draw follows
+  // exactly the same continuous motion after a pause or reload.
+  const r=random((g.seed^Math.imul(g.n,0x247b354d)^Math.imul(g.shot,0x762fa431))>>>0);
+  g.drift={phase:r()*Math.PI*2,hz:1.05+r()*(maxHz-1.05),span:driftSpan(rate)};
+ }
+ function settleShot(g){
+  if(!g.air)return;
+  if(g.brokeOnShot||((g.grade==='good'||g.grade==='perfect')&&g.x>g.drawStart+.05)){
+   g.chain=Math.min(5,(g.chain||0)+1);
+  }else if(g.kind!=='chip'||g.grade!=='good'){
+   g.chain=Math.max(0,(g.chain||0)-2);
+  }
+ }
  function beginCandle(g){
   resetMeter(g);
   g.afterBell=0;g.shot=1;g.rest=g.restTotal=0;g.air=false;g.recoil=0;g.brake=0;
@@ -1680,7 +1705,7 @@ const Market=(()=>{
  }
  // Project the current draw and the flight up to the first wall. Never
  // look at a hidden headline, advance the market, or roll for a breakout.
- function zones(g){
+ function baseZones(g){
   if(g.air||!(g.status==='live'||g.status==='armed'))return null;
   if(g.sweep)return g.sweep;
   const newsItem=g.surprise?null:planned(g);
@@ -1723,10 +1748,27 @@ const Market=(()=>{
    }
   }
   const factor=1-.22*clamp((g.run||0)/6.5,0,1);
-  const width=style(g).zoneWidth*factor,core=.035*factor;
+  // Budget a frame at 60 Hz even when the target and cursor approach
+  // each other. Keep enough of both edges visible at peak speed.
+  const core=Math.max(.035*factor,(rate/chargeTime+Math.PI*maxHz*driftSpan(rate))/60);
+  const width=Math.max(style(g).zoneWidth*factor,core+.022);
   const high=Math.min(max,reach+width-.015),low=Math.max(.01,high-width);
-  const perfectHigh=Math.min(high,Math.max((high+low+core)/2,reach+core));
+  const perfectHigh=(high+low+core)/2;
   return newsBoost(g,{low,perfectLow:perfectHigh-core,perfectHigh,high},event,max);
+ }
+ function zones(g){
+  const b=baseZones(g),d=g.drift;
+  if(!b)return null;
+  // Reserve room to overshoot even if the wall is beyond a full launch.
+  // The rest of the motion eases in from the exact band shown at rest.
+  let shift=Math.max(0,b.high-.85)*.5;
+  if(d){
+   const t=g.drawTime,u=clamp(t*g.drawRate/(chargeTime*.55),0,1);
+   const wave=.5+.5*Math.sin(d.phase+t*d.hz*Math.PI*2);
+   shift+=Math.min(d.span,b.low-shift-.01)*u*u*(3-2*u)*wave;
+  }
+  return {...b,shift,low:b.low-shift,high:b.high-shift,
+   perfectLow:b.perfectLow-shift,perfectHigh:b.perfectHigh-shift};
  }
  function newsBoost(g,b,event,max=1){
   if(!b||!event||event.sign!==g.side||b.boost)return b;
@@ -1737,7 +1779,7 @@ const Market=(()=>{
   const shift=g.surprise?.5:0;
   const high=Math.min(max,b.high+width*extra*(1-shift));
   const low=Math.max(.01,high-width*(1+extra));
-  const perfectHigh=Math.min(high,b.perfectHigh+core*extra*(1-shift));
+  const perfectHigh=g.surprise?Math.min(high,b.perfectHigh+core*extra*(1-shift)):(low+high+core*(1+extra))/2;
   const perfectLow=Math.max(low,perfectHigh-core*(1+extra));
   return {low,perfectLow,perfectHigh,high,boost:event.rank};
  }
@@ -1749,15 +1791,25 @@ const Market=(()=>{
  function release(g){
   if(g.status!=='live'||g.air||g.rest>0||(!g.charge&&(!g.cycled||g.t>=period)))return;
   const p=g.charge,event=planned(g);
-  const band=newsBoost(g,zones(g),event);
-  g.grade=gradeAt(band,p);g.brokeOnShot=false;
-  g.released={band,p};
+  const shown=zones(g),band=newsBoost(g,shown,event);
+  g.grade=gradeAt(band,p);g.brokeOnShot=false;g.kind='';
+  g.released={band,p,rate:speed(g)};
   g.active=event?{...event,start:elapsed(g)}:null;
   if(event)g.event=null;
   // Below the band the sling is still slack. Blend into full lift at Good.
-  const lift=impulse(g,p,event);
+  // Drift changes how much draw is needed. The moving center keeps the
+  // underlying launch power forecast for the wall, even near the peak.
+  const effective=shown?.shift?Math.min(1,p+shown.shift*Math.min(1,p/shown.low)):p;
+  const lift=impulse(g,effective,event);
   const slack=band?Math.min(2.25,lift*.4,Math.max(0,band.low-p)*13.75):0;
-  g.v=Math.min(23,g.v+lift-slack);resetMeter(g);g.launched++;
+  g.v=Math.min(23,g.v+lift-slack);
+  // An underdraw can't repeatedly ratchet the price up without risk.
+  // Only the launch is limited. A following gust of news still moves it.
+  if(g.grade==='early'&&Number.isFinite(g.drawStart)){
+   const dip=Math.max(0,g.drawStart-g.x);
+   g.v=Math.min(g.v,.96*Math.sqrt(2*gravity*dip));
+  }
+  resetMeter(g);g.launched++;
   g.air=true;g.recoil=0;
   return p;
  }
@@ -1775,11 +1827,13 @@ const Market=(()=>{
   return true;
  }
  function finishCandle(g){
+  settleShot(g);
   g.t=period;g.x=cent(g.x);g.air=false;g.active=null;resetMeter(g);
   if(!settleRisk(g))g.status='choose';
   g.high=Math.max(g.high,g.x);g.low=Math.min(g.low,g.x);
  }
  function recover(g,fromWall=false){
+  settleShot(g);
   if(fromWall)g.v=0;
   g.brake=0;
   g.air=false;g.active=null;g.shot++;resetMeter(g);g.recoil=0;
@@ -1817,15 +1871,16 @@ const Market=(()=>{
   const rate=charging?speed(g):1;
   const motionDt=charging?(g.cycled?dt*.03:Math.min(dt*rate,(1-g.charge)*chargeTime)):dt;
   if(charging){
-   // Keep the guide stationary through each pass of the meter.
-   if(!g.sweep)g.sweep=zones(g);
+   if(!g.drawRate)startDraw(g,rate);
+   if(!g.sweep)g.sweep=baseZones(g);
+   g.drawTime+=dt;
    g.charge+=g.chargeDir*dt*rate/chargeTime;
-   if(g.charge>=1){g.charge=1;g.chargeDir=-1;g.cycled=true;g.sweep=null}
-   else if(g.charge<=0){g.charge=0;g.chargeDir=1;g.sweep=null}
+   if(g.charge>=1){g.charge=1;g.chargeDir=-1;g.cycled=true}
+   else if(g.charge<=0){g.charge=0;g.chargeDir=1}
   }
   const drag=(charging&&g.v<0&&g.hard<=0)?1.64:.13;
   const pull=gravity*(1+(charging?0:.1*g.pressure));
-  const fallLimit=g.recoil>0?Math.min(24,(13+6*(g.impactHeat||0))*style(g).kick):13;
+  const fallLimit=g.recoil>0?Math.min(24,(15+6*(g.impactHeat||0))*style(g).kick):13;
   const rising=g.air&&g.v>0&&g.recoil<=0;
   g.v=clamp(g.v+motionDt*((g.brokeOnShot?0:wind(g,elapsed(g)))-pull-drag*g.v),-fallLimit,24);
   // Settle at the apex, without taking a downward step before rounding the close.
@@ -1857,10 +1912,13 @@ const Market=(()=>{
     const excess=clamp((extreme-70)/22,0,1);
     g.impactHeat=excess*(.7+.3*excess);
     if(good)g.hp=1;
-    const kick=good?Math.min(4,1.8+g.v*.2):Math.min(12.8,2.9+g.v*1.1);
+    const heat=clamp(((g.released?.rate||1)-1)/2.3,0,1);
+    const kick=good?Math.min(4,1.8+g.v*.2):Math.min(15.5,4.1+g.v*1.25+2*heat);
     g.v=-Math.min(24,kick*(1+.42*g.impactHeat)*response.kick);
     g.hard=g.lastSpeed>7.4?0.09:0;
-    g.recoil=(good?.10:.19+.12*g.impactHeat)*response.contact;g.charge=0;hit=good?'chip':g.lastSpeed>7.4?'hard':'touch';
+    g.recoil=(good?.10:.25+.13*g.impactHeat+.59*heat)*response.contact;
+    g.brakeSpan=good?.44:response.brakeTime*(1+.4*heat);
+    g.charge=0;hit=good?'chip':g.lastSpeed>7.4?'hard':'touch';
    }
    g.kind=hit;
   }
@@ -1879,7 +1937,7 @@ const Market=(()=>{
      g.brakeSpeed=g.v;
      // A more elastic ticker recoils faster, then settles sooner.
      const response=style(g);
-     g.brake=g.brakeTotal=(g.kind==='chip'?.44:response.brakeTime)/response.kick*Math.min(1,(13+2.5*g.impactHeat)/-g.v);
+     g.brake=g.brakeTotal=(g.brakeSpan||response.brakeTime)/response.kick*Math.min(1,(13+2.5*g.impactHeat)/-g.v);
     }
    }else if(g.v<=0){
     if(g.t>=period)finishCandle(g);
@@ -2662,9 +2720,9 @@ let meterCache=null;
 function updateMeter(flying,waiting,last){
  const shot=flying&&g.released,amount=shot?shot.p:g.charge;
  const gauge=$('gauge'),band=$('zoneBand'),core=$('zoneCenter');
- // Forecast once at rest and at each reversal. The launch uses the
- // same stored bounds as the visible meter, including after a pause.
- const key=shot||g.sweep||[g.shot,g.n,g.x,g.v,g.wall,g.lossLimit,g.surprise,g.chargeDir].join('/');
+ // Track the active draw clock while the band moves. Freeze the band
+ // and pointer together at the exact position graded on release.
+ const key=shot||(g.drift?g.drawTime:g.sweep)||[g.shot,g.n,g.x,g.v,g.wall,g.lossLimit,g.surprise,g.chargeDir].join('/');
  if(meterCache?.owner!==g||meterCache.key!==key){
   const z=shot?shot.band:Market.zones(g);
   meterCache={owner:g,key,z};
@@ -3680,14 +3738,13 @@ function drawLesson(canvas,scene,u){
   ramp.addColorStop(0,'#3878f7');ramp.addColorStop(.36,'#18b7de');
   ramp.addColorStop(.68,'#19d4b1');ramp.addColorStop(1,'#7fffc4');
   box(16,214,195,14,line,3);box(16,214,width,14,ramp,3);
-  for(let i=1;i<10;i++)box(16+19.5*i,214,2,14,bg,0);
-  const center=16+aim*195,w=scene===3?29:14,k=scene===3?11:5;
-  box(center-w-1,211,2*w+2,20,bg,3);
-  box(center-w,212,2*w,18,'#9674fb',2);
-  for(let i=4-w;i<w;i+=5)rule(center+i,214,center+i-4,228,'#ffffff58',2);
-  box(center-k-1,209,2*k+2,24,bg,3);box(center-k,210,2*k,22,white,2);
+  for(let i=1;i<10;i++)box(16+19.5*i,224,1,4,'#ffffff40',0);
+  const center=16+aim*195,w=scene===3?26:12,k=scene===3?11:5;
+  box(center-w,214,2*w,14,'#138571',0);
+  box(center-w,214,1,14,'#65eac4',0);box(center+w-1,214,1,14,'#65eac4',0);
+  box(center-k,214,2*k,14,'#94ffe0',0);
   if(holding||verdict&&amt){box(14+width,208,5,26,bg,2);box(15+width,209,3,24,white,1)}
-  if(verdict)txt(verdict,211,195,16,verdict==='Good'?'#c5aeff':verdict==='Too high'?rose:mint,'right',700);
+  if(verdict)txt(verdict,211,195,16,verdict==='Perfect'?white:verdict==='Too high'?rose:mint,'right',700);
   button(231,187,173,45,caption||(holding?'Release':'Hold to charge'),!caption);
   if(holding)touch(380,218,true,span(.08,.23));
   else if(release>=0&&release<1)touch(380,218-34*ease(release),false,release);
@@ -3743,11 +3800,11 @@ function drawLesson(canvas,scene,u){
   charge(u<.32?p:.80,hold,(u-.32)/.14,u>=.32?'In flight':null,.80,u>=.32?'Perfect':'News boost');
  }else if(scene===4){
   const base=history(),hold=u>.05&&u<.36,fly=span(.36,.5),back=span(.5,.81);
-  const power=hold?.98*span(.05,.36):0;
+  const power=hold?.98*span(.05,.36):0,aim=.82-.125*Math.sin(Math.PI*span(.04,.54))**2;
   const y=base+7*power-(base-64)*fly+68*ease(back);
   mark(64,u<.5?'Resistance':'Blocked',u<.5?amber:rose,2);
   live(y,u>=.5?64:y,base,power);
-  charge(u<.36||u>=.81?power:.98,hold,(u-.36)/.11,u<.36?null:u<.5?'In flight':u<.81?'Rebounding':'Hold to charge',.76,u<.36||u>=.81?'':'Too high');
+  charge(u<.36||u>=.81?power:.98,hold,(u-.36)/.11,u<.36?null:u<.5?'In flight':u<.81?'Rebounding':'Hold to charge',u<.36?aim:.82-.125*Math.sin(Math.PI*.64)**2,u<.36||u>=.81?'':'Too high');
  }else{
   const base=history(8),first=span(.06,.25),second=span(.49,.71),more=u>.4,done=u>=.86;
   const y=base-18*ease(first)-24*ease(second);
@@ -3766,10 +3823,10 @@ function drawLesson(canvas,scene,u){
 const tour=$('tutorial'),tutorialSeen='pullback_guide_seen_1';
 const lessons=[
  ['Pick a direction','Tap percentages to build your stake. Long earns when the price rises. Short earns when it falls.',6.3],
- ['Aim for white','Hold to charge and release in the white zone. A Perfect shot breaks the first wall it reaches. Power swings back at 100%.',6.7],
- ['Purple is Good','Good hits break fresh walls 75% of the time. If the wall cracks, your next Good hit breaks it.',7.2],
+ ['Aim for the bright center','Hold to charge and release in the brightest part of the band. A Perfect shot breaks the first wall it reaches. Power swings back at 100%.',6.7],
+ ['The edges count too','Land in the shaded part for a Good hit. It breaks a fresh wall 75% of the time. If the wall cracks, the next Good hit breaks it.',7.2],
  ['Catch a news boost','Good news for your trade widens both zones for one shot. Look for an up arrow on Long or a down arrow on Short.',6.6],
- ['Watch the rebound','Too much power can bounce you off the wall. Winning candles speed up the meter and narrow the zones.',5.4],
+ ['Keep up with the meter','Streaks and open profits speed up the meter. Watch the band start to drift. Overshoot and the rebound hits harder.',6.2],
  ['Stay in or cash out','Release your first shot to start the clock. Cash out unlocks at the first bell, then stays open except during rebounds.',6.8]
 ];
 let sceneIndex=0,sceneClock=0,tourPlaying=false,tourFinished=false,lessonTime=0,lessonFrame=0;
