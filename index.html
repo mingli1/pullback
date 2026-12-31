@@ -57,7 +57,7 @@ header{height:clamp(68px,10vh,90px);flex:none;gap:6px}
 #board{display:flex;flex-direction:column;isolation:isolate;background:var(--chart);border-color:var(--chartBorder);color:var(--chartText);color-scheme:dark}
 #plot{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none}
 #chart{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-#chart.dragging{cursor:grabbing}
+#chart.dragging{cursor:grabbing}#chart.orderMove{cursor:ns-resize}
 .badges{position:absolute;inset:0 0 auto;padding:0 15px;height:54px;background:var(--chart);border-bottom:1px solid var(--chartBorder);gap:6px;pointer-events:none}
 #chartControls,#instrument,#phase{display:flex;align-items:center;gap:10px}
 #instrument{position:relative;min-width:0}
@@ -124,6 +124,19 @@ h1 small{color:var(--muted);font:500 13px var(--sans);letter-spacing:0}
 #phase{position:absolute;right:0;top:0;gap:10px;white-space:nowrap;font:600 13px/1.15 var(--sans);color:var(--accent);text-transform:uppercase}
 #clock{color:var(--ink);padding-left:10px;border-left:1px solid var(--line2);text-transform:none;font-weight:550}
 #basis{margin-top:10px;font:14px/1.3 var(--sans);color:var(--muted);letter-spacing:-.03em}
+#orders{display:flex;gap:9px;position:relative}
+#orders button{flex:1 1 0;min-width:0;min-height:45px;gap:6px;border-radius:var(--round);font:550 14px var(--sans);white-space:nowrap;color:var(--lime);border:1px solid var(--line2)}
+#orders #stopEdit{color:var(--pink)}
+#orders #stopEdit.empty,#orders #targetEdit.empty{border-style:dashed;color:var(--sub)}
+#orders svg{width:15px;height:15px}
+#orders:not(.locked) .padlock,#orders.locked .pencil,#orders .empty .pencil,#orders.locked .removeX,#targetEdit.empty .removeX{display:none}
+#targetEdit .removeX{font-size:18px;line-height:1}
+#orders.locked button,#orders.locked #stopEdit,#orders.locked #targetEdit{cursor:default;border:1px solid var(--line);color:var(--muted);background:var(--surface)}
+#orders:not(.locked) button:hover{background:var(--surface)}
+#orderTip,#orderReadout{position:absolute;inset:0;background:var(--surface);border-radius:var(--round);border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--sub);pointer-events:none}
+#orderReadout{inset:6px 8px auto;z-index:2;min-height:40px;gap:12px;background:#131e2b;color:#dbe3eb;font-weight:650;border-color:#3c5364}
+#orderReadout span+span{border-left:1px solid #506174;padding-left:12px}
+#plot.adjusting .badges{visibility:hidden}
 #how,#instruments,#result{margin-top:auto}
 #how,#instruments{border-top:1px solid var(--line);padding-top:clamp(16px,3vh,28px)}
 #how h2,#headline,#end{font-size:21px;font-weight:625;line-height:1.2;letter-spacing:-.03em}
@@ -190,6 +203,12 @@ h1 small{color:var(--muted);font:500 13px var(--sans);letter-spacing:0}
 #banked{margin-top:14px;font-size:14px;color:var(--sub);letter-spacing:0;text-transform:none}
 #resultFoot{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
 #resultFoot b{font:600 17px var(--sans)}
+#gapReceipt{background:var(--surface);border:1px solid var(--line);border-radius:var(--round);padding:12px;margin:13px 0;font-variant-numeric:tabular-nums}
+#gapReceipt .row{gap:5px;font-size:14px;border-bottom:1px solid var(--line2);padding-bottom:9px;color:var(--sub);flex-wrap:wrap}
+.gapFills{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:10px}
+.gapFills div:last-child{text-align:right}.gapFills div:nth-child(2){text-align:center}
+.gapFills span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.gapFills b{font-size:14px;white-space:nowrap}
 
 dialog{color:var(--ink);width:min(455px,94vw);max-height:88dvh;padding:24px;background:var(--panel);border:1px solid var(--line2);border-radius:var(--round)}
 dialog::backdrop{background:#03070dc7;backdrop-filter:blur(6px)}
@@ -254,6 +273,26 @@ dialog.legacy[open]{position:fixed;top:50%;left:50%;margin:0;transform:translate
 
 #boot p{color:#c5d4e1}
 #boot a{margin-top:22px;text-decoration:none;font-size:1rem;color:#06191e;min-height:54px}
+dialog.exitDialog{width:min(395px,94vw);padding:22px}
+#editPosition{color:var(--sub);line-height:1.45;font-size:.92rem;margin:6px 0 22px}
+#editorCaption{font-weight:650;font-size:.92rem;margin-bottom:8px}
+#stepCaption{color:var(--muted);font-size:.81rem;font-weight:550}
+#entryBox{display:flex;align-items:stretch;gap:9px}
+#entryBox button{height:56px;width:52px;flex:none;border-radius:var(--round);border:1px solid var(--line2);background:var(--surface);font-size:1.65rem;touch-action:none}
+#entryBox button:active{background:var(--surface)}
+#priceWrap{display:flex;align-items:center;flex:1;min-width:0;border-radius:var(--round);border:1px solid var(--line2);background:var(--surface);color:var(--sub);font-size:1.4rem;padding:0 12px;gap:3px}
+#priceWrap:focus-within{border-color:#95d7fa;box-shadow:0 0 0 2px #78baf929}
+#editPrice{width:100%;min-width:0;cursor:text;border:0;background:none;font-size:1.52rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.03em;outline:0;color:var(--ink);text-align:center;padding:0;user-select:text;-webkit-user-select:text}
+#editPrice:focus-visible{outline:0}
+#priceHint{min-height:33px;margin:8px 0 2px;font-size:.85rem;color:var(--sub)}
+#priceHint.invalid{color:var(--pink)}
+#netRow{border-block:1px solid var(--line2);padding:14px 0;color:var(--sub);font-size:.94rem;gap:5px}
+#netValue{color:var(--ink);font-size:1.14rem}
+#exitMode{margin-top:12px;color:var(--sub);font-size:.88rem;line-height:1.38}
+#saveOrder{width:100%;margin-top:17px;min-height:50px;background:var(--key);color:var(--on);font-size:1.05rem;box-shadow:none}
+#saveOrder:disabled{opacity:.4;cursor:default}
+#clearOrder{width:100%;min-height:45px;font-weight:650;color:var(--sub);margin:7px 0 -6px;font-size:.94rem}
+#removeOrder{display:block;min-height:44px;margin:7px auto 0;width:100%;color:var(--pink);font-size:15px;font-weight:600}
 #stockInfo{border-radius:var(--round);padding:14px;background:var(--surface);border:1px solid var(--line2);margin-top:15px}
 #stockInfo b{font-size:1.05rem}
 #stockInfo p{margin:6px 0 0;font-size:.91rem}
@@ -350,6 +389,7 @@ footer,.deskHead{display:none}
  #positionInfo{flex-direction:column;align-items:flex-end;text-align:right;max-width:56%}
  #phase{position:static;font-size:13px}#basis{font-size:12px;margin:7px 0 0}
  #profitLabel{font-size:11px}
+ #orders button{min-height:43px}
  #how{padding-top:12px}#how h2,#headline,#end{font-size:17px}
  #how p,#hint{font-size:14px;line-height:1.32}
  #how p{margin:4px 0 15px}
@@ -364,7 +404,10 @@ footer,.deskHead{display:none}
  #meterArea{margin:10px 2px 4px}
  .meterTitle{font-size:12px;margin-bottom:8px}
  #effect{font-size:13px}#gauge{height:18px}
+ #gapReceipt:not([hidden]) ~ #banked,#gapReceipt:not([hidden]) ~ #resultFoot{display:none}
+ #gapReceipt{padding:9px;margin:10px 0 0}
  #banked,#resultFoot{margin-top:10px}
+ dialog.exitDialog{padding:16px}
 }
 @media(max-width:496px){
 
@@ -376,6 +419,7 @@ footer,.deskHead{display:none}
  #instrument{gap:5px}#tickerSymbol{font-size:15px}
  #volTag{font-size:11px}#volTag svg{width:13px}
  #chartControls{gap:3px}#zoomPanel button{width:25px}
+ #orders button{gap:4px;font-size:13px}
 
  .round{width:33px}
  .meterTitle{font-size:11px}
@@ -384,10 +428,14 @@ footer,.deskHead{display:none}
 }
 @media(max-width:367px){
  #zoomPanel #resetZoom{display:none}
+ #orders svg{width:13px;height:13px}
+ #orderReadout{gap:8px;font-size:13px}#priceWrap{padding:0 6px}
+ #editPrice{font-size:1.25rem}#entryBox button{width:44px;height:50px}
  #watch,#costLine{font-size:12px}
  #volTip{padding:10px;font-size:13px}
  #exit{font-size:14px}#sling{font-size:15px}
  #phase{gap:6px;font-size:12px}#clock{padding-left:6px}
+ #gapReceipt .row{font-size:12px}.gapFills b{font-size:12px}
  #how h2,#headline{font-size:16px}
  #how p,#hint{font-size:13px}
  #pct{font-size:15px;min-width:34px;margin-left:1px}
@@ -405,6 +453,7 @@ footer,.deskHead{display:none}
  #gauge{height:15px}
  #setupFoot{margin-top:4px}
  .action,.minor{min-height:54px}
+ #priceHint{min-height:24px}#editPosition{margin:3px 0 12px}#exitMode{margin-top:9px}#netRow{padding:10px 0}
 }
 @media(max-width:850px) and (max-height:605px){
  header{height:45px}
@@ -463,11 +512,11 @@ footer,.deskHead{display:none}
 .balance svg{width:17px;height:17px;color:var(--muted);order:3}
 .tools{flex:none}
 #design svg{stroke-width:1.7}
-#portfolio strong,#entryPrice,#basis,#levels b,#pnl,#cashValue,#banked,#resultFoot b,#log,#records,#end,#nextRisk,#story,#effect,#hint,#costLine{
+#portfolio strong,#entryPrice,#basis,#levels b,#pnl,#cashValue,#banked,#resultFoot b,#editPosition,#editPrice,#priceHint,#netLabel,#netValue,#log,#records,#gapReceipt,#orderReadout,#clearOrder,#end,#nextRisk,#story,#effect,#orders button,#hint,#costLine{
  font-family:var(--sans);font-variant-numeric:lining-nums tabular-nums
 }
 #entryPrice,#pnl{font-weight:640;letter-spacing:-.042em}
-#basis,#banked{letter-spacing:0}
+#basis,#banked,#editPosition{letter-spacing:0}
 #cashValue,#levels b,#resultFoot b{font-weight:630;letter-spacing:-.018em}
 #looks .sample{position:relative;background:var(--sample);overflow:hidden}
 #looks .sample:before,#looks .sample:after{content:'';position:absolute;border-radius:2px;left:12px;right:12px}
@@ -547,8 +596,8 @@ dialog.tradeDialog{width:min(436px,96vw);padding:19px 22px 22px;max-height:96vh;
 #ticket{font-size:15px;font-variant-numeric:tabular-nums;touch-action:pan-y}
 .ticketQuote{justify-content:flex-start;gap:8px;margin:3px 0 19px;font-size:14px;color:var(--muted)}
 .ticketQuote b{color:var(--sub)}
-#funding label{font-weight:600}
-#ticket .available,#exposure span{font-size:13px;color:var(--muted)}
+#funding label,.preHead b{font-weight:600}
+#ticket .available,#exposure span,#ticket .preOrder span,#ticket #exitHeading{font-size:13px;color:var(--muted)}
 #stakeBox{border-radius:var(--round);display:flex;align-items:center;gap:6px;border:1px solid var(--line2);height:48px;padding:0 13px;background:var(--bg);margin:8px 0;color:var(--muted);font-size:22px;cursor:text}
 #stakeBox:focus-within{border-color:var(--key)}
 #stakeBox input{flex:1;min-width:0;outline:none;background:transparent;color:var(--ink);border:none;cursor:text;font-size:22px;letter-spacing:-.02em;user-select:text;-webkit-user-select:text}
@@ -567,13 +616,36 @@ dialog.tradeDialog{width:min(436px,96vw);padding:19px 22px 22px;max-height:96vh;
 #stakeBox input.long{font-size:17px}
 @media(max-width:359px){#stakeShare{font-size:12px}#stakeBox{padding-left:9px}#clearStake{padding:0 6px}#clearStake:before{margin-right:7px}}
 #stakeChoices{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-#stakeChoices button{background:var(--surface);border:1px solid var(--line);border-radius:var(--round);font-size:14px;font-weight:580;min-height:39px}
+#stakeChoices button,#addTP,#addSL,.stepper{background:var(--surface);border:1px solid var(--line);border-radius:var(--round);font-size:14px;font-weight:580;min-height:39px}
 
 #stakeError{color:var(--pink);font-size:13px;margin-top:6px}
+#levHead{margin-top:18px}
+#ratio{color:var(--key);font-weight:650}
+#leverageControl{position:relative;height:61px;--percent:0%;--knob:20px}
+#rail{position:absolute;top:18px;left:10px;right:10px;height:4px;background:linear-gradient(to right,var(--key) 0 var(--percent),var(--line2) var(--percent) 100%);display:flex;justify-content:space-between;align-items:center;border-radius:5px}
+#rail i{width:10px;height:10px;background:var(--line2);border-radius:50%;margin-inline:-5px;pointer-events:none}
+#rail i.on{background:var(--key)}
+#leverage{width:100%;position:absolute;inset:0 0 auto;appearance:none;-webkit-appearance:none;background:transparent;height:40px;touch-action:none;accent-color:var(--key);border:0}
+#leverage::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;border-radius:50%;height:var(--knob);width:var(--knob);background:var(--key);box-shadow:0 0 0 3px var(--panel)}
+#leverage::-moz-range-thumb{border:0;border-radius:50%;height:20px;width:20px;background:var(--key);box-shadow:0 0 0 3px var(--panel)}
+#leverage::-moz-range-track{background:transparent}
+#multiples{position:absolute;top:32px;left:-11px;right:-11px;display:flex;justify-content:space-between}
+#multiples button{width:42px;height:28px;font-size:14px;font-weight:570;color:var(--muted)}
+#multiples button[aria-pressed=true],#addTP,#addSL{color:var(--key)}
 #exposure{display:flex;justify-content:space-between;align-items:center;border-block:1px solid var(--line);padding:12px 0;margin:9px 0 14px;gap:5px}
+#exposure>div:nth-child(2){text-align:center}
 #exposure>div:last-child{text-align:right}
 #exposure b{display:block;margin-top:3px;font-weight:630;font-size:16px;letter-spacing:-.024em}
-#stakeChoices button:active{background:var(--hover)}
+#ticket #exitHeading{font-weight:510;letter-spacing:.01em;margin-bottom:2px}
+.preOrder{display:flex;align-items:center;justify-content:space-between;min-height:57px;gap:5px}
+.preHead{display:flex;align-items:center;gap:7px}
+.preHead button{font-size:12px;min-height:34px;margin-block:-4px;font-weight:560;touch-action:manipulation}
+#removeSL,#removeTP{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+#addTP,#addSL{width:157px}
+.stepper{display:flex;align-items:center;justify-content:space-between;flex:none;width:157px}
+.stepper button{height:40px;width:43px;font-size:20px;color:var(--sub);touch-action:none}
+.stepper button:disabled{opacity:.3}
+.stepper button:not(:disabled):active,#addTP:active,#addSL:active,#stakeChoices button:active{background:var(--hover)}
 #ticket #riskNote{font-size:12.5px;line-height:1.35;color:var(--muted);margin:10px 0 16px}
 #ticket .action{min-height:53px}
 #ticket .action:disabled{opacity:.4}
@@ -581,22 +653,30 @@ dialog.tradeDialog{width:min(436px,96vw);padding:19px 22px 22px;max-height:96vh;
  dialog.tradeDialog{padding:12px 17px 16px}
  .ticketQuote{margin:0 0 10px}
  #stakeBox{height:43px;margin:6px 0}
+ #levHead{margin-top:11px}
  #exposure{padding:9px 0;margin:5px 0 9px}
+ .preOrder{min-height:50px}
  #ticket #riskNote{margin:6px 0 11px}
  #ticket .action{min-height:48px}
 }
 @media(max-width:370px){
  dialog.tradeDialog{padding-inline:12px}
+ .stepper,#addTP,#addSL{width:132px}
+ .stepper button{width:37px}
  #ticket{font-size:14px}
- #exposure b{font-size:14px}#exposure span{font-size:11px}
+ #exposure b{font-size:14px}#exposure span,.preHead button{font-size:11px}
+ #ticket .preOrder span{font-size:12px}
  #ticket #riskNote{font-size:12px}
 }
 @media(max-height:600px){
  .tradeDialog #title{font-size:20px}
  #stakeChoices button{min-height:35px}
+ #levHead{margin-top:8px}
+ #leverageControl{height:56px}
  .ticketQuote{margin:-2px 0 4px;font-size:12px}
  dialog.tradeDialog{padding-block:6px 10px}
  .tradeDialog #close{height:32px}
+ .preOrder{min-height:48px}
  #ticket #exposure{padding:7px 0;margin:4px 0 7px}
  #funding{margin-top:7px}
  #ticket #riskNote{margin:5px 0 8px}
@@ -695,6 +775,7 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
 #entryDate{font-size:13px}
 #intro h1{margin:0;white-space:nowrap}
 #result{margin:0}
+#gapReceipt{margin:5px 0 0}
 #panel[data-view="closed"] #end{line-height:1.3}
 @media(min-width:851px){
  main{padding:0 clamp(16px,2.4vw,38px) 18px;max-width:1610px}
@@ -703,6 +784,8 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
  #panel[data-view="setup"],#panel[data-view="closed"]{grid-template-columns:minmax(0,1.26fr) minmax(0,1fr) minmax(195px,.82fr);column-gap:clamp(24px,5vw,100px)}
  #panel[data-view="closed"]{grid-template-columns:minmax(265px,1fr) minmax(250px,1.22fr) minmax(165px,.75fr);column-gap:clamp(22px,3.6vw,68px)}
  #panel[data-view="open"] #summary{grid-area:1/1}
+ #orders{grid-area:2/1;align-self:stretch}
+ #orders button{min-height:48px;font-size:14px}
  #instruments{grid-area:1/2;align-self:center;margin:0}
  #playActions{grid-area:2/2;gap:12px}
  #panel .action,#panel .minor{min-height:52px;height:52px;font-size:17px}
@@ -719,6 +802,9 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
  #instruments.decision:not(.signal)~#playActions{grid-row:1/3;align-self:center}
  #panel[data-view="closed"] #summary{min-width:0}
  #panel[data-view="closed"] #result{text-align:center}
+ #panel[data-view="closed"] #gapReceipt{text-align:left}
+ #panel[data-view="closed"] #gapReceipt:not([hidden]){padding:9px 11px}
+ #panel[data-view="closed"] #gapReceipt:not([hidden]) ~ #banked{display:none}
 }
 @media(max-width:850px){
  #frame,[data-theme=after] #frame,[data-theme=shift] #frame{gap:8px}
@@ -747,6 +833,7 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
  #panel #clock{font-size:15px;min-width:0}
  #mode{font-size:18px;gap:3px;padding:3px 7px}
  #mode svg{width:16px;height:16px}
+ #orders button{min-height:39px}
  #panel .action,#panel .minor{min-height:46px}
  #exit{font-size:14px}
  #company{font-size:15px}
@@ -758,19 +845,48 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
  .meterTitle{font-size:13px;margin-bottom:5px}
  #pct{font-size:17px}
 }
+#levHead{margin-top:16px}
+#levHead label{font-size:18px;letter-spacing:-.02em}
+#meterSpeed{margin:0 10px 0 auto;font-size:13px;font-weight:570;color:var(--sub);white-space:nowrap}
+@media(max-width:360px){#meterSpeed{font-size:12px;margin-right:7px}}
+#ratio{font-size:27px;font-weight:720;line-height:1.15;letter-spacing:-.04em}
+#leverageControl{height:80px;--knob:22px}
+#leverage{width:100%;left:0;height:40px;top:0}
+#rail{height:5px;top:17.5px}
+#rail i{width:13px;height:13px;margin-inline:-6.5px}
+#leverage::-moz-range-thumb{height:22px;width:22px}
+#multiples{inset:39px 0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+#multiples button{width:auto;margin-inline:3px;border-radius:var(--round);height:40px;color:var(--sub);font-size:18px;font-weight:620;border:1px solid var(--line);background:var(--surface)}
+#multiples button[aria-pressed=true]{background:var(--key);color:var(--on);border-color:var(--key);font-weight:750}
 #ticket #riskNote{min-height:1.35em;margin:8px 0 11px;font-size:13px;line-height:1.35}
 #ticket #riskNote:empty{display:none}
 #sideChoice .action{margin-top:0}
+#ticket #exitHeading{font-size:13px}
 @media(max-height:730px){
+ #levHead{margin-top:9px}
+ #ratio{font-size:24px}
+ #leverageControl{height:74px}
+ #multiples{top:36px}
+ #multiples button{height:37px;font-size:17px}
  #ticket #riskNote{margin:4px 0 8px}
 }
 @media(max-height:609px){
  dialog.tradeDialog{padding-block:5px 8px}
  #funding{margin-top:3px}
+ #levHead{margin-top:5px}
+ #levHead label{font-size:16px}
+ #leverageControl{height:69px;--knob:20px}
+ #leverage{height:32px}
+ #rail{top:13.5px}
+ #multiples{top:31px}
+ #multiples button{height:35px;font-size:16px}
+ #ratio{font-size:22px}
+ #ticket .preOrder{min-height:46px}
  #ticket #riskNote{font-size:12px;margin:3px 0 5px}
 }
 
 
+#multiples button{transition:none}
 #tutorial{width:min(472px,95vw);margin:auto;max-height:96vh;max-height:96dvh;padding:0 21px 19px;overscroll-behavior:contain;border-radius:14px;border:1px solid var(--line2);box-shadow:0 18px 65px #0005}
 #tutorial::backdrop{background:rgba(2,7,12,.68);backdrop-filter:blur(5px)}
 .lessonHead,#lessonControls{display:flex;align-items:center;gap:10px}
@@ -825,6 +941,23 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
 #frame #panel[data-view="setup"]{display:flex;align-items:center;justify-content:center;min-height:0;padding:0;background:none;border:none;box-shadow:none}
 #panel[data-view="setup"] #setup{width:min(460px,100%)}
 #frame #panel[data-view="setup"] .action{min-height:52px;height:52px}
+#leverageControl{--end:calc(var(--knob) * .5)}
+#leverage{width:100%;left:0;right:0;margin:0;padding:0}
+#rail{left:var(--end);right:var(--end)}
+#multiples{display:flex;justify-content:space-between;margin:0 -1px;left:0;right:0;gap:7px}
+#multiples button{flex:1;width:0;min-width:0;margin:0}
+#ticket .preHead{gap:0}
+#ticket .preOrder{display:grid;grid-template-columns:minmax(0,1fr) 148px 38px;gap:7px;min-height:55px}
+#ticket .preOrder .stepper,#ticket .preOrder .addExit{width:100%;grid-column:2;grid-row:1}
+#ticket .preOrder .addExit{grid-column:2/4;justify-self:stretch;min-height:43px;font-size:19px;font-weight:550}
+#ticket .preOrder .cutExit{grid-column:3;grid-row:1;width:38px;min-height:42px;color:var(--sub);border-radius:var(--round);text-decoration:none;touch-action:manipulation}
+#ticket .cutExit svg{height:18px;width:18px;stroke-width:2}
+#ticket .cutExit:hover,#ticket .cutExit:focus-visible{color:var(--pink);background:var(--surface)}
+.preOrder>div:first-child{min-width:0}
+#ticket .preOrder output{font-weight:630;font-size:14px}
+#stopImpact:empty,#targetImpact:empty{display:none}
+#ticket .preOrder span:not(:empty){display:block;margin-top:3px;line-height:1.22;letter-spacing:-.01em}
+#ticket .stepper button{flex:0 0 40px}
 #ticket #riskNote{min-height:17px}
 #ticket #riskNote:empty{display:block}
 @media(max-width:850px){
@@ -839,9 +972,16 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
  #historyHint #priceVolume{margin:0}
 }
 @media(max-width:415px){
+ #ticket .preOrder{grid-template-columns:minmax(0,1fr) min(39vw,142px) 36px;gap:5px}
+ #ticket .preOrder .cutExit{width:36px}
+ #ticket .stepper button{flex-basis:37px}
  #instrument{column-gap:6px}
 }
 @media(max-width:370px){
+ #ticket .preOrder{grid-template-columns:minmax(0,1fr) 124px 34px;gap:4px}
+ #ticket .preOrder .cutExit{width:34px}
+ #ticket .stepper button{flex-basis:32px}
+ #ticket .preOrder output{font-size:13px}
  #tickerSymbol{font-size:14px}
  #company{font-size:11.5px}
  #volTag{font-size:11px;gap:3px}
@@ -849,9 +989,11 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
  #historyHint #priceVolume{grid-column:1/-1;margin:0}
 }
 @media(max-height:705px){
+ #ticket .preOrder{min-height:49px}
  #ticket #riskNote{margin-block:3px 6px}
 }
 @media(max-height:610px){
+ #ticket .preOrder{min-height:45px}
  #ticket #riskNote{margin-block:2px 4px}
  #frame #panel[data-view="setup"] .action{height:46px;min-height:46px}
 }
@@ -908,6 +1050,7 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
  #panel #playActions{flex-direction:column;gap:11px}
  #panel #playActions .action{flex:none;min-height:60px;font-size:18px}
  #panel #playActions #exit{height:47px;min-height:47px;font-size:16px}
+ #panel #orders button{font-size:13.5px;gap:4px}
  #panel #result{margin-block:auto}
  #panel #repeatOpen{margin-bottom:-7px}
  #ticketDock #exposure{flex:none}
@@ -915,7 +1058,9 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
 @media(min-width:851px) and (max-height:799px){
  #frame #panel[data-view=setup]{padding-block:14px}
  #ticketDock .ticketQuote{margin:3px 0 13px}
+ #ticketDock #levHead{margin-top:10px}
  #ticketDock #exposure{padding:9px 0;margin:6px 0 9px}
+ #ticketDock #ticket .preOrder{min-height:51px}
  #ticketDock #ticket #riskNote{margin:6px 0 9px}
 }
 @media(min-width:851px) and (max-height:724px){
@@ -923,6 +1068,7 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
  #ticketDock{position:relative}
  #ticketDock h2{margin-bottom:14px;font-size:20px}
  #ticketDock #stakeBox{margin-block:6px}
+ #ticketDock #ticket .preOrder{min-height:47px}
  #ticketDock #exposure{padding:6px 0;margin:4px 0 8px}
  #ticketDock #ticket #riskNote{margin:4px 0}
  #frame #panel[data-view=setup] #ticketDock .action{min-height:46px;height:46px}
@@ -972,6 +1118,7 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
  #panel #summary{padding:0 0 10px}
  #frame #panel #playActions #sling{min-height:48px;height:48px}
  #frame #panel #playActions #exit{min-height:42px;height:42px}
+ #panel #orders button{min-height:42px}
  #panel .meterTitle{height:53px;margin-bottom:11px}
  #panel #dial{font-size:14px}
  #panel #pct{font-size:30px}
@@ -1071,27 +1218,6 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
  }
  #panel #exit{min-width:clamp(94px,27vw,110px)}
 }
-/* The striped window and solid center stay legible on both launch gradients. */
-#meterArea{--good:#9674fb;--perfect:#f4fbff;--mark:#0b1122}
-#zoneBand,#zoneCenter{position:absolute;pointer-events:none;box-sizing:border-box;border-radius:3px}
-#zoneBand,.goodSample{background:repeating-linear-gradient(125deg,#ffffff38 0 2px,transparent 2px 5px),var(--good)}
-#zoneBand{inset:-2px auto -2px 0;box-shadow:0 0 0 1.5px var(--mark)}
-#zoneCenter{inset:-3px auto -3px 0;background:var(--perfect);box-shadow:0 0 0 1px var(--mark),0 0 10px #eff6ff6b}
-#panel #pointer,#panel.charging #pointer{height:calc(100% + 14px);top:-7px;width:3px;background:#fff;box-shadow:0 0 0 1.5px #10141f,0 0 5px #0006}
-#zoneKey{display:flex;gap:13px;align-items:center;height:18px;margin-top:11px;font-size:13px;color:var(--sub);font-weight:580}
-#zoneKey span{display:flex;align-items:center;gap:5px}
-#zoneKey i{display:inline-block;width:12px;height:10px;border-radius:2px}
-#zoneKey .perfectSample{background:var(--perfect);box-shadow:inset 0 0 0 1px #24354955}
-#zoneFeedback{font-size:14px;line-height:1;letter-spacing:-.01em;margin-left:auto;color:var(--ink);white-space:nowrap;font-weight:670}
-#zoneFeedback[data-grade=good]{color:#c5aeff}
-[data-theme=shift] #zoneFeedback[data-grade=good]{color:#6142ac}
-#zoneFeedback[data-grade=perfect]{color:var(--lime)}
-#zoneFeedback[data-grade=late],#zoneFeedback[data-grade=early]{color:var(--sub)}
-@media(max-width:850px),(max-height:650px){
- #zoneKey{margin-top:8px;gap:10px;height:15px;font-size:12px}
- #zoneFeedback{font-size:13px}
-}
-@media(max-width:355px){#zoneKey{gap:7px;font-size:11px}#zoneFeedback{font-size:12px}}
 </style>
 </head>
 <body>
@@ -1141,6 +1267,7 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
     <span class="value">C <b id="price3"></b></span>
     <span id="priceVolume">Vol <b id="volumeValue"></b></span>
    </div>
+   <div id="orderReadout" hidden><span id="dragQuote"></span><span id="dragNet"></span></div>
    <div class="badges">
     <div id="instrument">
      <b id="tickerSymbol"></b>
@@ -1167,11 +1294,19 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
   <div id="summary" hidden>
    <div><div class="eyebrow" id="pnlHead"><span id="profitLabel">Open profit</span> <b id="tradePct"></b></div><div id="pnl">$0.00</div></div>
    <div id="positionInfo">
-    <div id="phase"><span id="mode"><svg aria-hidden="true"><use href="#up"/></svg><b id="positionSide"></b></span><span id="clock"></span></div>
+    <div id="phase"><span id="mode"><svg aria-hidden="true"><use href="#up"/></svg><b id="positionLev"></b></span><span id="clock"></span></div>
     <div id="basis"></div>
    </div>
   </div>
-  <div id="result" hidden><h2 id="end"></h2><div id="banked"></div></div>
+  <div id="orders" hidden>
+   <button id="stopEdit" aria-label="Edit stop loss"><svg class="padlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span id="stopText"></span><svg class="pencil" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l1-5L17 3q1-1 2 0l2 2q1 1 0 2L9 19z"/></svg></button>
+   <button id="targetEdit" aria-label="Set profit target"><svg class="padlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span id="targetText"></span><span class="removeX" aria-hidden="true">×</span></button>
+   <div id="orderTip" role="status" hidden>Order edits unlock at the bell</div>
+  </div>
+  <div id="result" hidden><h2 id="end"></h2><div id="gapReceipt" hidden>
+    <div class="row"><b id="gapEvent"></b><span id="gapQuotes"></span></div>
+    <div class="gapFills"><div><span id="orderName"></span><b id="orderPrice"></b></div><div><span>Filled at</span><b id="fillPrice"></b></div><div><span>Extra P&amp;L</span><b id="fillDelta"></b></div></div>
+   </div><div id="banked"></div></div>
   <div id="instruments" hidden>
    <div id="wire" hidden role="status" aria-atomic="true">
     <div id="wireIcon" aria-hidden="true"><svg><use href="#pulse"/></svg></div>
@@ -1187,15 +1322,7 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
    <div id="meterArea">
     <div class="meterTitle"><div>Power <strong id="pct">0%</strong></div><span id="lastShot" role="status" hidden>Last shot</span>
       <span id="dial" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36"/><circle id="dialArc" cx="40" cy="40" r="36" pathLength="100" stroke-dasharray="100"/><circle id="timerMarks" cx="40" cy="40" r="36" pathLength="100"/></svg><span id="dialTime"></span></span></div>
-    <div id="gauge" role="meter" aria-label="Launch power" aria-valuemin="0" aria-valuemax="100" aria-describedby="zoneKey">
-     <div id="fill"></div><div id="discharge"></div><div id="marks"></div>
-     <div id="zoneBand" hidden><div id="zoneCenter"></div></div>
-     <div id="pointer"></div>
-    </div>
-    <div id="zoneKey">
-     <span><i class="goodSample"></i>Good</span><span><i class="perfectSample"></i>Perfect</span>
-     <b id="zoneFeedback" role="status"></b>
-    </div>
+    <div id="gauge" role="meter" aria-label="Launch power" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div><div id="discharge"></div><div id="marks"></div><div id="pointer"></div></div>
    </div>
    
   </div>
@@ -1222,6 +1349,7 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
  <div id="tradeReturn"></div>
  <div class="recap">
   <div class="row"><span id="closeReason"></span><b id="closePrice"></b></div>
+  <div class="row" id="slipRow" hidden><span id="slipTag"></span><b id="slipValue"></b></div>
   <div class="row"><span>Portfolio</span><b id="newBalance"></b></div>
  </div>
  <div class="row" id="nextPreview" hidden>
@@ -1256,11 +1384,33 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
    <button data-pct="1">+1%</button><button data-pct="5">+5%</button><button data-pct="10">+10%</button><button data-pct="20">+20%</button>
   </div>
   <div id="stakeError" role="alert" hidden></div>
+  <div id="levHead" class="row"><label for="leverage">Leverage</label><span id="meterSpeed" hidden></span><output id="ratio" for="leverage">1×</output></div>
+  <div id="leverageControl">
+   <div id="rail"><i></i><i></i><i></i><i></i></div>
+   <input id="leverage" type="range" min="1" max="4" step="1" value="1">
+   <div id="multiples" role="group" aria-label="Leverage presets">
+    <button data-lev="1">1×</button><button data-lev="2">2×</button><button data-lev="3">3×</button><button data-lev="4">4×</button>
+   </div>
+  </div>
  </div>
 
  <div id="exposure">
+  <div><span>Position</span><b id="notional"></b></div>
   <div><span>Shares</span><b id="shares"></b></div>
   <div><span>Entry fee</span><b id="ticketFee"></b></div>
+ </div>
+ <div id="exitHeading">Distance per share</div>
+ <div class="preOrder">
+  <div><div class="preHead"><b>Stop loss</b></div><span id="stopImpact"></span></div>
+  <button class="cutExit" id="removeSL" aria-label="Remove stop loss" title="Remove stop loss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  <button id="addSL" class="addExit" hidden aria-label="Add automatic stop loss">+</button>
+  <div class="stepper" id="slStepper"><button id="stopLess" aria-label="Decrease stop distance">−</button><output id="stopDistance"></output><button id="stopMore" aria-label="Increase stop distance">+</button></div>
+ </div>
+ <div class="preOrder">
+  <div><div class="preHead"><b>Profit target</b></div><span id="targetImpact"></span></div>
+  <button class="cutExit" id="removeTP" hidden aria-label="Remove take profit" title="Remove take profit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  <button id="addTP" class="addExit" aria-label="Add take profit">+</button>
+  <div class="stepper" id="tpStepper" hidden><button id="tpLess" aria-label="Decrease target distance">−</button><output id="targetDistance"></output><button id="tpMore" aria-label="Increase target distance">+</button></div>
  </div>
  <p id="riskNote"></p>
  <div id="sideChoice">
@@ -1268,6 +1418,21 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
   <button class="action" id="short"><svg><use href="#down"/></svg>Short</button>
  </div>
 </section>
+<form id="priceEditor" novalidate hidden>
+ <div id="editPosition"></div>
+ <div class="row" id="editorCaption"><label for="editPrice" id="editLabel">Exit price</label><span id="stepCaption">± $0.10</span></div>
+ <div id="entryBox">
+  <button type="button" id="priceDown" aria-label="Decrease by ten cents">−</button>
+  <div id="priceWrap"><span>$</span><input id="editPrice" aria-label="Exit price" type="text" inputmode="decimal" autocomplete="off" maxlength="10" enterkeyhint="done" aria-describedby="priceHint"></div>
+  <button type="button" id="priceUp" aria-label="Increase by ten cents">+</button>
+ </div>
+ <div id="priceHint" role="status"></div>
+ <div id="netRow" class="row"><span id="netLabel">Net after fee</span><b id="netValue">—</b></div>
+ <div id="exitMode"></div>
+ <button type="submit" id="saveOrder" class="action">Set stop loss</button>
+ <button type="button" id="clearOrder" hidden></button>
+ <button type="button" id="removeOrder">Remove stop loss</button>
+</form>
 <section id="looks" hidden>
 <button data-look="wick" aria-pressed="false" style="--preview:#4fefb6;--sample:#101515;--stripe:#54606b"><span class="sample" aria-hidden="true"></span><span>Graphite<small>Mint accents</small></span><svg class="chosen" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 5 5L20 6"/></svg></button>
 <button data-look="after" aria-pressed="false" style="--preview:#ffb241;--sample:#161614;--stripe:#54606b"><span class="sample" aria-hidden="true"></span><span>Carbon<small>Amber accents</small></span><svg class="chosen" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 5 5L20 6"/></svg></button>
@@ -1287,18 +1452,17 @@ footer,.deskHead,#setupFoot,#how,#coach,#nextRisk,#effect,#cashValue,#resultFoot
  <small>Each new ticker starts at a sampled closing price. The chart, volume and news are simulated. Trade again reuses your settings on a new ticker. New trade opens the form so you can make changes first.</small>
  <small>Historical volatility is based on 252 days of returns. The four levels use cutoffs of 26%, 36% and 60%. Data from Mindrative and Slickcharts.</small>
 </div>
-<p><b>Choose your stake.</b> Tap +10% and +5% to stake 15% of your portfolio, or type an amount. The entry fee is 0.5% of your stake, capped at $1 per share.</p>
+<p><b>Choose your stake.</b> Each tap adds that percentage of your portfolio. For example, tap +10% and +5% to stake 15%. Clear resets the amount. You can also type a dollar amount. Leverage multiplies your position and both gains and losses. A $250 stake at 2× controls $500 of stock. Shares can be fractional. The entry fee is 0.5% of the position, capped at $1 per share.</p>
 <p><b>At zero.</b> A closed trade that wipes out your portfolio counts as one bankruptcy. Start again with $1,000 and keep your history. Refills don’t count as profit.</p>
-<p><b>Risk.</b> You can lose your entire stake. If it runs out, the trade closes.</p>
-<p><b>Hold the button or Space.</b> Release to launch up on a long or down on a short. Power swings back at 100%. Winning candles speed up the meter and pullbacks slow it down.</p>
+<p><b>Set your exits.</b> The ticket uses distances from entry, in dollars per share. For a long, the stop goes below entry and the target above. For a short they reverse. The automatic stop is on for every new trade. Tap × to trade without it or + to restore it. A position closes if it loses the full stake. Losses are capped at your stake, even if a price gap jumps over your stop.</p>
+<p><b>Hold the button or Space.</b> Release to launch. Power bounces between 0% and 100%. Higher leverage speeds up the meter. Winning candles speed it up further and pullbacks slow it down. Longs launch up, shorts launch down.</p>
 <p><b>Last shot.</b> If you’re charging at the bell, release before the meter next hits zero. The shot and any rebound finish before you choose whether to stay in the trade.</p>
-<p><b>Aim for white.</b> Perfect breaks the first wall you reach. The striped purple zone is Good. A Good hit has a 75% chance to break a fresh wall. If it holds, it cracks and the next Good hit breaks it. A distant wall may take several shots to reach.</p>
-<p><b>News boost.</b> Bullish news helps Long break resistance. Bearish news helps Short break support. Stronger headlines widen both timing zones more. With “On impact” selected, the boost appears on release.</p>
-<p><b>Watch the zones.</b> They shift with wall distance and volatility. Long winning streaks narrow them. Too little power gives a weaker launch. Too much can send you bouncing back.</p>
+<p><b class="gold">A soft hit removes two bars.</b> A hard hit removes one and bounces back if the wall holds. Dots mark previous highs and lows. When no nearby turning point is available, a round price sets the wall.</p>
 <p><b>There’s a pause between shots.</b> Let each flight or rebound finish. Once the price settles, hold during the countdown to charge as soon as it ends.</p>
 <p><b>Watch for news beside the price or power meter.</b> The arrow shows price direction. More bars mean a stronger push. A rise helps a long and hurts a short.</p>
-<p><b>First candle.</b> Release to start the clock. News can hit your first shot. Major events can also make the price jump between candles.</p>
-<p><b>Exit with the button or X.</b> After the first candle closes, you can cash out whenever you like except during a rebound.</p>
+<p><b>Occasional gaps.</b> A big earnings beat or miss, flash crash or short squeeze can move the price between candles. If the new open passes your stop or target, you fill at the opening price. Advance warnings flag the risk without revealing the direction. With On impact, you find out at the open.</p>
+<p><b>First candle.</b> News can hit the first launch. Release to start the clock. Your stop is live immediately. If the first candle closes at or beyond your profit target, it fills at the closing price. An earlier touch alone won’t fill it.</p>
+<p><b>Exit with the button or X.</b> After the first close, you can exit at any time and targets fill on contact. If a wall holds, you must wait for the rebound to finish. Active stops still work. Drag the red stop or tap it to set a price or remove it. Tap + Stop loss to restore the automatic stop. Tap + Set target to place a green line, drag to adjust and tap × to remove it. You can edit these orders before the first charge and between candles. At the end of each candle, exit or ride the next one.</p>
 <p><b>Explore the chart.</b> Hover over or tap a past candle before you start to inspect its prices and volume. Drag to pan. Scroll, pinch or use + and − to zoom. The crosshair follows the live candle again. Double-tap the chart to reset the view.</p>
 <p><b>RSI</b> tracks momentum over 14 candles. The dashed lines mark 70 (overbought) and 30 (oversold). Sustained moves take more power. A failed push above 70 on a Long or below 30 on a Short rebounds harder. Pullbacks ease the pressure, and big news can give a launch an extra push.</p>
 <p><b>Keyboard</b> Enter opens the ticket. Hold Space to charge. X exits, I shows RSI and R recenters the chart. Use + or − to zoom.</p></details>
@@ -1345,10 +1509,10 @@ const Market=(()=>{
  // Historical closes are embedded for offline play. Candles and news are simulated.
  // Volatility tiers use the existing 252-session Mindrative snapshot.
  const profiles=[
-  {label:'Steady',  power:.935,carry:.91,kick:.78, contact:.87, zoneWidth:.082,brakeTime:.79},
-  {label:'Balanced',power:1,   carry:1,  kick:1,   contact:1,   zoneWidth:.082,brakeTime:.79},
-  {label:'Volatile',power:1.07,carry:1.1,kick:1.17,contact:1.10,zoneWidth:.088,brakeTime:.76},
-  {label:'Wild',    power:1.14,carry:1.2,kick:1.35,contact:1.20,zoneWidth:.09, brakeTime:.76}
+  {label:'Steady',  power:.935,carry:.91,kick:.78, contact:.87, buffer:0,  softSpeed:3,   brakeTime:.79},
+  {label:'Balanced',power:1,   carry:1,  kick:1,   contact:1,   buffer:0,  softSpeed:3,   brakeTime:.79},
+  {label:'Volatile',power:1.07,carry:1.1,kick:1.17,contact:1.10,buffer:.35,softSpeed:3.5, brakeTime:.76},
+  {label:'Wild',    power:1.14,carry:1.2,kick:1.35,contact:1.20,buffer:.75,softSpeed:3.75,brakeTime:.76}
  ];
  const stocks=[
   ["DUK","Duke Energy",16.6],
@@ -1579,7 +1743,7 @@ const Market=(()=>{
    chosen={price:Math.max(.01,round),index:-1,source:round<=0?'Price floor':'Round level'};
   }
   g.wall=cent((chosen.price-g.entry)*sign);g.source=chosen.source;
-  g.hp=2;
+  g.hp=g.cleared>=3?3:2;
  }
  function eventFor(seed,n){
   const r=random((seed^Math.imul(0x5b478c3d,n+9))>>>0);
@@ -1637,25 +1801,29 @@ const Market=(()=>{
  }
  function newTrade(seed,side,bars,symbol){
   bars=bars||historyFor(seed,symbol);symbol=symbol||'DIS';
-  const g={version:2,symbol,entry:bars[bars.length-1][3],levels:swings(bars,side),thrust:20,seed,side,n:1,t:0,x:0,v:0,open:0,high:0,low:0,cleared:0,charge:0,launched:0,hits:0,status:'armed',lastHit:-1,lastSpeed:0,kind:'',hard:0};
+  const g={version:2,symbol,entry:bars[bars.length-1][3],levels:swings(bars,side),thrust:20,seed,side,n:1,t:0,x:0,v:0,open:0,high:0,low:0,stop:-5.6,stopDisabled:false,manualStop:false,target:null,cleared:0,charge:0,launched:0,hits:0,status:'armed',lastHit:-1,lastSpeed:0,kind:'',hard:0};
   g.levelContext=levelContext(bars);g.pivotEnd=bars.length-2;
   g.synthetic=true;
   g.volumeUnit=Math.max(1,...bars.map(b=>b[4]));
+  g.stop=cent(g.stop-style(g).buffer);
   restoreMomentum(g,bars);setWall(g,0);beginCandle(g);return g;
  }
- function speed(g){return 1+Math.min(.85,(g.run||0)*.14)}
- function resetMeter(g){g.charge=0;g.chargeDir=1;g.cycled=false;g.sweep=null}
+ // Add to the streak bonus so that a long 4x run still has a playable sweep.
+ const meterSteps=[0,15,35,60];
+ const meterBonus=leverage=>meterSteps[leverage-1]||0;
+ const streakSpeed=g=>1+Math.min(.85,(g.run||0)*.14);
+ function speed(g){return streakSpeed(g)+meterBonus(g.leverage)/100}
+ function resetMeter(g){g.charge=0;g.chargeDir=1;g.cycled=false}
  function beginCandle(g){
   resetMeter(g);
-  g.afterBell=0;g.shot=1;g.rest=g.restTotal=0;g.air=false;g.recoil=0;g.brake=0;
-  g.grade='';g.brokeOnShot=false;
+  g.afterBell=0;g.shot=1;g.rest=g.restTotal=g.recoveryClock=0;g.air=false;g.recoil=0;g.brake=0;
   g.event=eventFor(g.seed,g.n);g.active=null;g.preview=eventFor(g.seed,g.n+1);
  }
  // The candle clock stops at the bell. News and motion still run until
  // a pending charge expires or its flight settles.
  function elapsed(g){return g.t+g.afterBell}
  // The first launch starts the opening clock. The first bell unlocks
- // discretionary exits.
+ // discretionary exits, including exits via a resting profit target.
  function opening(g){return g.n===1&&(g.status==='armed'||g.status==='live')}
  function lastShot(g){return g.status==='live'&&g.t>=period&&(g.air||g.charge>0)}
  function planned(g){return !g.air&&g.event&&g.event.shot===g.shot?g.event:null}
@@ -1670,127 +1838,62 @@ const Market=(()=>{
   if(g.active&&elapsed(g)<g.active.start+g.active.span)return g.active;
   return g.surprise?null:planned(g);
  }
- function wind(g,t,e=g.active){
+ function wind(g,t){
+  const e=g.active;
   if(!e||t<e.start||t>=e.start+e.span)return 0;
   return e.force*e.sign*g.side*Math.sin((t-e.start)/e.span*Math.PI)*Math.PI/(2*e.span);
- }
- function impulse(g,p,event){
-  const catalyst=event&&event.sign===g.side&&event.rank===3;
-  return g.thrust*style(g).power*(1-.28*g.pressure*(catalyst?.35:1))*Math.pow(p,2.2);
- }
- // Project the current draw and the flight up to the first wall. Never
- // look at a hidden headline, advance the market, or roll for a breakout.
- function zones(g){
-  if(g.air||!(g.status==='live'||g.status==='armed'))return null;
-  if(g.sweep)return g.sweep;
-  const newsItem=g.surprise?null:planned(g);
-  const event=newsItem?{...newsItem,start:0}:null;
-  const rate=speed(g),pull=gravity*(1+.1*g.pressure);
-  const floor=Math.max(g.side>0?.01-g.entry:-Infinity,g.lossLimit??-Infinity);
-  function forecast(p){
-   let x=g.x,v=g.v;
-   let left=(g.cycled?Math.abs(p-g.charge)*.03/rate:Math.max(0,p-g.charge))*chargeTime;
-   const drawDt=g.cycled?dt*.03:dt*rate;
-   while(left>1e-9){
-    const tick=Math.min(drawDt,left);
-    v=clamp(v-tick*(gravity+(v<0?1.64:.13)*v),-13,24);
-    x+=tick*v;left-=tick;
-    if(x<=floor)return -1;
-   }
-   v=Math.min(23,v+impulse(g,p,event));
-   for(let i=0;i<480;i++){
-    v=clamp(v+dt*(wind(g,i*dt,event)-pull-.13*v),-13,24);
-    if(v<=0)return 0;
-    x+=v*dt;
-    if(x>=g.wall)return 1;
-   }
-   return 0;
-  }
-  // Find the minimum useful launch. If the level is too far away,
-  // aim near peak power so the next shot starts closer to the wall.
-  let max=1;
-  if(forecast(max)<0){
-   let a=0,b=1;
-   for(let i=0;i<9;i++){const p=(a+b)/2;if(forecast(p)<0)b=p;else a=p}
-   max=a;
-  }
-  if(max<.12)return null;
-  let min=0,reach=max;
-  if(forecast(max)>0){
-   for(let i=0;i<9;i++){
-    const p=(min+reach)/2;
-    if(forecast(p)>0)reach=p;else min=p;
-   }
-  }
-  const factor=1-.22*clamp((g.run||0)/6.5,0,1);
-  const width=style(g).zoneWidth*factor,core=.035*factor;
-  const high=Math.min(max,reach+width-.015),low=Math.max(.01,high-width);
-  const perfectHigh=Math.min(high,Math.max((high+low+core)/2,reach+core));
-  return newsBoost(g,{low,perfectLow:perfectHigh-core,perfectHigh,high},event,max);
- }
- function newsBoost(g,b,event,max=1){
-  if(!b||!event||event.sign!==g.side||b.boost)return b;
-  // With a forecast, give the player more room above the power needed
-  // to reach the wall. An unannounced push can also rescue an early shot.
-  const extra=[0,.8,1.15,1.55][event.rank];
-  const width=b.high-b.low,core=b.perfectHigh-b.perfectLow;
-  const shift=g.surprise?.5:0;
-  const high=Math.min(max,b.high+width*extra*(1-shift));
-  const low=Math.max(.01,high-width*(1+extra));
-  const perfectHigh=Math.min(high,b.perfectHigh+core*extra*(1-shift));
-  const perfectLow=Math.max(low,perfectHigh-core*(1+extra));
-  return {low,perfectLow,perfectHigh,high,boost:event.rank};
- }
- function gradeAt(b,p){
-  if(!b||p<b.low)return 'early';
-  if(p>b.high)return 'late';
-  return p>=b.perfectLow&&p<=b.perfectHigh?'perfect':'good';
  }
  function release(g){
   if(g.status!=='live'||g.air||g.rest>0||(!g.charge&&(!g.cycled||g.t>=period)))return;
   const p=g.charge,event=planned(g);
-  const band=newsBoost(g,zones(g),event);
-  g.grade=gradeAt(band,p);g.brokeOnShot=false;
-  g.released={band,p};
   g.active=event?{...event,start:elapsed(g)}:null;
   if(event)g.event=null;
-  // Below the band the sling is still slack. Blend into full lift at Good.
-  const lift=impulse(g,p,event);
-  const slack=band?Math.min(2.25,lift*.4,Math.max(0,band.low-p)*13.75):0;
-  g.v=Math.min(23,g.v+lift-slack);resetMeter(g);g.launched++;
+  const catalyst=event&&event.sign===g.side&&event.rank===3;
+  const efficiency=1-.28*g.pressure*(catalyst?0.35:1);
+  // Partial draws need enough lift to recover the pullback. Keep full power intact.
+  g.v=Math.min(23,g.v+g.thrust*style(g).power*efficiency*Math.pow(p,2.2));resetMeter(g);g.launched++;
   g.air=true;g.recoil=0;
   return p;
  }
  // Brake on the chart before the next draw. The candle still pays for
  // the impact, but the tail of the animation uses the between-shot pause.
  function rebounding(g){return g.status==='live'&&g.air&&(g.recoil>0||g.brake>0)}
- // Apply the stake cap and minimum quote even on rebounds and opening gaps.
+ // A protective order is optional. The stake limit and quote floor still
+ // apply when it is off, including on a rebound and at the opening auction.
  function settleRisk(g,gap=false){
   const priceFloor=g.side===1?cent(.01-g.entry):-Infinity;
-  const limit=g.lossLimit??-Infinity;
+  const limit=g.stopDisabled?(g.lossLimit??-Infinity):g.stop;
   const boundary=Math.max(priceFloor,limit);
   if(g.x>boundary)return false;
   if(!gap)g.x=boundary;
-  g.status=priceFloor>limit?'floor':'liquidated';
+  g.status=priceFloor>limit?'floor':g.stopDisabled?'liquidated':'stop';
   return true;
  }
  function finishCandle(g){
   g.t=period;g.x=cent(g.x);g.air=false;g.active=null;resetMeter(g);
-  if(!settleRisk(g))g.status='choose';
+  if(!settleRisk(g))g.status=g.target!=null&&g.x>=g.target?'target':'choose';
   g.high=Math.max(g.high,g.x);g.low=Math.min(g.low,g.x);
  }
  function recover(g,fromWall=false){
   if(fromWall)g.v=0;
   g.brake=0;
   g.air=false;g.active=null;g.shot++;resetMeter(g);g.recoil=0;
-  if(g.t>period-1.35)g.event=null;
+  // A faster draw spends the saved candle time during the existing pause.
+  // Keep the full news window and freeze the price until the next shot.
+  const readyAt=g.t+(g.recoveryClock||0);
+  if(readyAt>period-1.35)g.event=null;
   const announce=planned(g)&&!g.surprise;
-  g.rest=g.restTotal=announce?2.15:fromWall? .80:1.05;
+  g.rest=g.restTotal=readyAt>=period-1e-7?period-g.t:announce?2.15:fromWall? .80:1.05;
  }
  function step(g,held){
   if(g.status!=='live')return;
   if(g.rest>0){
    g.rest=g.rest<=dt+1e-7?0:g.rest-dt;
+   if(g.recoveryClock>0){
+    const tick=Math.min(dt,g.recoveryClock);
+    g.recoveryClock-=tick;g.t+=tick;
+    if(g.t>=period-1e-7){g.rest=g.recoveryClock=0;finishCandle(g)}
+   }
    return;
   }
   if(g.brake>0){
@@ -1817,37 +1920,39 @@ const Market=(()=>{
   const rate=charging?speed(g):1;
   const motionDt=charging?(g.cycled?dt*.03:Math.min(dt*rate,(1-g.charge)*chargeTime)):dt;
   if(charging){
-   // Keep the guide stationary through each pass of the meter.
-   if(!g.sweep)g.sweep=zones(g);
+   // The opening draw is untimed. Even after a full sweep the credit
+   // stays shorter than the shortest pause (0.43s vs 0.80s).
+   if(g.leverage>1&&!g.cycled&&(g.n>1||g.launched>0)){
+    g.recoveryClock=(g.recoveryClock||0)+motionDt*(1/streakSpeed(g)-1/rate);
+   }
    g.charge+=g.chargeDir*dt*rate/chargeTime;
-   if(g.charge>=1){g.charge=1;g.chargeDir=-1;g.cycled=true;g.sweep=null}
-   else if(g.charge<=0){g.charge=0;g.chargeDir=1;g.sweep=null}
+   if(g.charge>=1){g.charge=1;g.chargeDir=-1;g.cycled=true}
+   else if(g.charge<=0){g.charge=0;g.chargeDir=1}
   }
   const drag=(charging&&g.v<0&&g.hard<=0)?1.64:.13;
   const pull=gravity*(1+(charging?0:.1*g.pressure));
   const fallLimit=g.recoil>0?Math.min(24,(13+6*(g.impactHeat||0))*style(g).kick):13;
   const rising=g.air&&g.v>0&&g.recoil<=0;
-  g.v=clamp(g.v+motionDt*((g.brokeOnShot?0:wind(g,elapsed(g)))-pull-drag*g.v),-fallLimit,24);
+  g.v=clamp(g.v+motionDt*(wind(g,elapsed(g))-pull-drag*g.v),-fallLimit,24);
   // Settle at the apex, without taking a downward step before rounding the close.
   if(rising&&g.v<0)g.v=0;
   g.x+=g.v*motionDt;g.hard=Math.max(0,g.hard-dt);
   if(g.t>=period)g.afterBell+=dt;
   else if(g.n!==1||g.launched>0||g.t>0)g.t=g.t+dt+1e-7>=period?period:g.t+dt;
   let hit='';
-  if(g.x>=g.wall&&g.v>0){
+  // Only finishCandle settles an opening target, at the actual close.
+  // After that, resolve the first level crossed. A target at the wall fills
+  // on contact, but touching a wall cannot fill a target behind it.
+  if(g.n>1&&g.target!=null&&g.x>=g.target&&g.target<=g.wall){
+   g.x=g.target;g.status='target';
+  }else if(g.x>=g.wall&&g.v>0){
    const response=style(g);
    g.lastSpeed=g.v;g.lastHit=elapsed(g);g.hits++;g.x=g.wall;
-   // Roll once per shot, independently from the ticker and news streams.
-   // A saved flight always resolves the same way after reloading.
-   const good=g.grade==='good';
-   const roll=random((g.seed^Math.imul(g.n,0x9e3779b1)^Math.imul(g.shot,0x6c8e9cf5))>>>0);
-   if(g.grade==='perfect'||(good&&(g.hp===1||roll()<.75))){
-    g.brokeOnShot=true;
+   // Faster tickers get a wider window for a controlled two-bar hit.
+   g.hp-=g.v<=response.softSpeed?2:1;
+   if(g.hp<=0){
     g.cleared++;setWall(g,g.wall);
-    // Use up the impulse on the first wall. Stop short of the next one
-    // so a successful break cannot immediately ricochet back.
-    const carry=Math.sqrt(2*gravity*Math.max(0,g.wall-g.x-.25));
-    g.v=Math.min(carry,Math.min(9,g.v*.46+4.1)*response.carry*.75);hit='break';
+    g.v=Math.min(9,g.v*.46+4.1)*response.carry;hit='break';
    }else{
     // Sample the same provisional RSI shown on the chart at contact.
     // Only a wall that holds can amplify the recoil. Never advance the
@@ -1856,11 +1961,9 @@ const Market=(()=>{
     const extreme=atWall===null?50:g.side===1?atWall:100-atWall;
     const excess=clamp((extreme-70)/22,0,1);
     g.impactHeat=excess*(.7+.3*excess);
-    if(good)g.hp=1;
-    const kick=good?Math.min(4,1.8+g.v*.2):Math.min(12.8,2.9+g.v*1.1);
-    g.v=-Math.min(24,kick*(1+.42*g.impactHeat)*response.kick);
+    g.v=-Math.min(24,Math.min(12.8,2.9+g.v*1.1)*(1+.42*g.impactHeat)*response.kick);
     g.hard=g.lastSpeed>7.4?0.09:0;
-    g.recoil=(good?.10:.19+.12*g.impactHeat)*response.contact;g.charge=0;hit=good?'chip':g.lastSpeed>7.4?'hard':'touch';
+    g.recoil=(.19+.12*g.impactHeat)*response.contact;g.charge=0;hit=g.lastSpeed>7.4?'hard':'touch';
    }
    g.kind=hit;
   }
@@ -1879,7 +1982,7 @@ const Market=(()=>{
      g.brakeSpeed=g.v;
      // A more elastic ticker recoils faster, then settles sooner.
      const response=style(g);
-     g.brake=g.brakeTotal=(g.kind==='chip'?.44:response.brakeTime)/response.kick*Math.min(1,(13+2.5*g.impactHeat)/-g.v);
+     g.brake=g.brakeTotal=response.brakeTime/response.kick*Math.min(1,(13+2.5*g.impactHeat)/-g.v);
     }
    }else if(g.v<=0){
     if(g.t>=period)finishCandle(g);
@@ -1888,8 +1991,14 @@ const Market=(()=>{
   }
   return hit;
  }
+ function trailDistance(n){return Math.max(3.4,6.6-Math.max(0,n-2)*.65)}
+ function nextStop(g){return g.stopDisabled||g.manualStop?g.stop:cent(Math.max(g.stop,g.x-trailDistance(g.n)-style(g).buffer))}
+ function resetStop(g){
+  const cushion=g.status==='choose'?trailDistance(g.n):g.n===1?5.6:trailDistance(g.n-1);
+  return cent(Math.max(g.lossLimit??-Infinity,g.side===1?.01-g.entry:-Infinity,g.x-cushion-style(g).buffer));
+ }
  // A small subset of severe headlines move the opening auction instead
- // of adding wind to a shot. The draw never depends on direction.
+ // of adding wind to a shot. The draw never depends on direction or orders.
  function gapRisk(g){
   return !g.gap&&g.preview&&g.preview.rank===3;
  }
@@ -1912,7 +2021,12 @@ const Market=(()=>{
   // There are no trades between close and open. A gap makes no wick.
   g.x=g.open=g.high=g.low=to;
   const floor=cent(g.entry+g.side*to)<=.01;
-  if(!settleRisk(g,true)&&floor)g.status='floor';
+  if(g.target!=null&&to>=g.target)g.status='target';
+  else if(!settleRisk(g,true)&&floor)g.status='floor';
+  if(g.status==='target'||g.status==='stop'){
+   g.gap.through=g.status;
+   g.gap.order=g.status==='target'?g.target:g.stop;
+  }
   if(floor)return;
   // Crossed levels never bounce a discontinuous move. On a pullback,
   // restore the nearest round level crossed on the way back.
@@ -1928,7 +2042,7 @@ const Market=(()=>{
    const next=g.side>0?Math.floor(price/grid)*grid+grid:Math.ceil(price/grid)*grid-grid;
    const distance=cent((next-g.entry)*g.side);
    if(cent(distance-to)>=(g.levelContext?.clearance||.01)&&distance<=from&&distance<g.wall){
-    g.wall=distance;g.source='Round level';g.hp=2;
+    g.wall=distance;g.source='Round level';g.hp=g.cleared>=3?3:2;
    }
   }
  }
@@ -1936,7 +2050,8 @@ const Market=(()=>{
   const gap=gapFor(g);
   observe(g.averages,cent(g.entry+g.side*g.x));
   carry(g,cent(g.x-(g.gap?g.gap.from:g.open)));
-  g.n++;g.t=0;g.open=g.low=g.high=g.x;
+  // Ratchet the automatic stop at the previous close, before the new quote.
+  g.stop=nextStop(g);g.n++;g.t=0;g.open=g.low=g.high=g.x;
   g.v=0;g.charge=0;g.hard=0;g.lastHit=-1;g.status='armed';beginCandle(g);
   g.gap=null;
   if(gap)applyGap(g,gap);
@@ -1951,10 +2066,9 @@ const Market=(()=>{
   if(!bySymbol.has(g.symbol))g.symbol='DIS';
   if(g.chargeDir!==-1)g.chargeDir=1;
   g.cycled=!!g.cycled;
-  // Honor the shares and fee of a position saved before simplified play.
-  delete g.target;delete g.initialTarget;delete g.leverage;delete g.recoveryClock;
-  g.hp=g.hp===1?1:2;
-  delete g.stop;delete g.stopDisabled;delete g.manualStop;delete g.fixedStop;
+  if(!Number.isFinite(g.target))g.target=null;
+  g.stopDisabled=g.stopDisabled===true;
+  g.manualStop=!g.stopDisabled&&!!g.manualStop;
   if(g.version===2){
    if(!g.averages||!Number.isFinite(g.pressure))restoreMomentum(g,bars);
    return;
@@ -1964,7 +2078,7 @@ const Market=(()=>{
   setWall(g,Math.max(g.x,g.high));g.hp=Math.min(g.hp,hp||2);
   restoreMomentum(g,bars);beginCandle(g);g.air=g.status==='live'&&g.v>0;g.event=null;
  }
- return {profiles,stocks,pick,stockFor,style,dt,period,chargeTime,gravity,clamp,cent,random,rsi,historyFor,freshSeed,swings,eventFor,gapFor,newTrade,news,zones,gradeAt,release,step,rebounding,lastShot,elapsed,next,speed,opening,upgrade};
+ return {profiles,stocks,pick,stockFor,style,dt,period,chargeTime,gravity,clamp,cent,random,rsi,historyFor,freshSeed,swings,eventFor,gapFor,newTrade,news,release,step,rebounding,lastShot,elapsed,next,nextStop,resetStop,speed,meterBonus,opening,upgrade};
 })();
 const $=s=>document.getElementById(s),chart=$('chart'),c=chart.getContext('2d'),dlg=$('dialog'),sling=$('sling');
 const {cent,clamp}=Market,green='#57efc0',red='#ff6a87',gold='#ffd070',ice='#93d7ff',muted='#a0b4c9',white='#eff7ff';
@@ -2156,22 +2270,24 @@ $('pageNext').onclick=()=>{currentOffset+=pageSize;$('scoreArea').scrollTop=0;re
 $('ranking').onclick=()=>showDialog(false,false,true);
 if(boardLive)window.addEventListener('online',syncScore);
 
-// Size new trades from the stake. A restored trade keeps its original fills.
+// Both sides use the same settlement arithmetic. Leverage also changes
+// meter speed, but does not change the force of a matched release.
 const quantity=q=>q.toLocaleString('en-US',{maximumFractionDigits:q<1?5:3});
 const shareCount=position=>position.shares||10;
 function stakeLimit(stake,fee,shares){return -Math.ceil((stake-fee)/shares*100-1e-7)/100}
-function sizePosition(balance,stake,entry){
+function sizePosition(balance,stake,leverage,entry){
  if(balance<=0)return null;
- if(!Number.isFinite(stake)||stake<.01||stake>balance||!Number.isFinite(entry)||entry<=0)return null;
- const exposure=cent(stake),shares=exposure/entry;
+ if(!Number.isFinite(stake)||stake<.01||stake>balance||!Number.isInteger(leverage)||leverage<1||leverage>4)return null;
+ const exposure=cent(stake*leverage),shares=exposure/entry;
  const fee=cent(Math.min(exposure*.005,shares));
  const lossLimit=stakeLimit(stake,fee,shares);
- return {stake,exposure,shares,fee,lossLimit};
+ return {stake,leverage,exposure,shares,fee,lossLimit};
 }
 function proceeds(position,x,balance){
  const cap=Math.min(balance,position.stake??balance);
  return cent(Math.max(-cap,cent(x)*shareCount(position)-(position.fee||0)));
 }
+let chosenStop=null,chosenTP=null,noStop=false;
 let stakeBase=0,addedPercent=0;
 function clearStake(){
  stakeBase=addedPercent=0;
@@ -2194,10 +2310,12 @@ function readStake(){
  return /^(?:\d+\.?\d{0,2}|\.\d{1,2})$/.test(raw)?cent(Number(raw)):NaN;
 }
 function ticketSize(){
- return sizePosition(account.cash,readStake(),ticketEntry());
+ return sizePosition(account.cash,readStake(),Number($('leverage').value),ticketEntry());
 }
+function automaticDistance(){return cent(5.6+Market.style(g).buffer)}
+function maxStopFor(size){return Math.min(cent(ticketEntry()-.01),-(size?.lossLimit??-100000))}
 function refreshTicket(){
- const size=ticketSize();
+ const size=ticketSize(),lev=Number($('leverage').value);
  const raw=$('stake').value.trim(),amount=readStake(),empty=!raw||amount===0;
  const err=empty||size?'':'Enter $0.01 to '+money(account.cash)+'.';
  set('stakeError',err);$('stakeError').hidden=!err;
@@ -2211,8 +2329,33 @@ function refreshTicket(){
   b.disabled=!!err||amount>=account.cash;
   b.setAttribute('aria-label','Add '+b.dataset.pct+'% of portfolio');
  }
+ for(const b of $('multiples').children)b.setAttribute('aria-pressed',String(lev===+b.dataset.lev));
+ const bonus=Market.meterBonus(lev),speedLabel=bonus?'Meter '+bonus+'% faster':'';
+ set('meterSpeed',speedLabel);$('meterSpeed').hidden=!bonus;
+ set('ratio',lev+'×');$('leverage').setAttribute('aria-valuetext',lev+' to 1'+(bonus?', '+speedLabel:''));
+ $('leverageControl').style.setProperty('--percent',(lev-1)*100/3+'%');
+ Array.from($('rail').children).forEach((el,i)=>el.classList.toggle('on',i<lev));
+ set('notional',size?money(size.exposure):'—');
  set('shares',size?quantity(size.shares):'—');
  set('ticketFee',size?money(size.fee):'—');
+ const maxSL=maxStopFor(size),dist=Math.min(maxSL,chosenStop??automaticDistance());
+ if(chosenStop!=null)chosenStop=dist;
+ set('stopDistance',money(dist));
+ $('removeSL').hidden=$('slStepper').hidden=noStop;
+ $('addSL').hidden=!noStop;
+ $('stopLess').disabled=dist<=.5;$('stopMore').disabled=dist>=maxSL;
+ $('addTP').hidden=chosenTP!=null;
+ $('tpStepper').hidden=$('removeTP').hidden=chosenTP==null;
+ const minTP=cent((size?size.fee/size.shares:0)+.25);
+ if(chosenTP!=null){
+  chosenTP=cent(clamp(chosenTP,minTP,ticketEntry()-.01));
+  set('targetDistance',money(chosenTP));$('tpLess').disabled=chosenTP<=minTP;$('tpMore').disabled=chosenTP>=ticketEntry()-.01;
+ }
+ const sl=size&&!noStop?proceeds(size,-dist,account.cash):null;
+ const tp=size&&chosenTP!=null?proceeds(size,chosenTP,account.cash):null;
+ set('stopImpact',sl==null?'':change(sl));
+ set('targetImpact',tp==null?'':change(tp));
+ $('stopImpact').style.color=uiTone(sl);$('targetImpact').style.color=uiTone(tp);
  set('riskNote',size?'Max loss '+money(size.stake):'');
  $('long').disabled=$('short').disabled=!size;
  return size;
@@ -2229,7 +2372,7 @@ function syncDock(reset=false){
   if(!docked())$('ticketDock').append($('ticket'));$('ticket').hidden=false;
   if(fresh){fillTicket(setupDefaults);$('panel').scrollTop=0}
  }else if(docked()){
-  $('ticket').hidden=true;dlg.insertBefore($('ticket'),$('looks'));
+  $('ticket').hidden=true;dlg.insertBefore($('ticket'),$('priceEditor'));
   $('panel').scrollTop=0;
  }
 }
@@ -2253,15 +2396,21 @@ function repeatSettings(){
  if(g.status!=='closed'||account.cash<=0||stale)return null;
  const entry=upcoming().entry,pct=g.stakePct||0;
  const amount=pct?Math.max(.01,Math.round(Math.round(account.cash*100)*pct/100)/100):g.stake;
- const size=sizePosition(account.cash,Math.min(amount,account.cash),entry);
+ const size=sizePosition(account.cash,Math.min(amount,account.cash),g.leverage,entry);
  if(!size)return null;
- size.stakePct=pct;
+ size.stakePct=pct;size.stopDisabled=!!g.stopDisabled;
+ // A dragged stop on the profit side of the old entry uses the
+ // same cushion from the exit, always on the risk side at re-entry.
+ const distance=g.stop<0?-g.stop:cent(g.x-g.stop);
+ size.fixedStop=!size.stopDisabled&&g.manualStop&&distance>0?Math.min(distance,cent(entry-.01),-size.lossLimit):null;
+ size.initialTarget=g.target==null?null:cent(Math.min(entry-.01,Math.max(g.target,size.fee/size.shares+.25)));
  return size;
 }
 function fillTicket(prior){
  set('ticketSymbol','$'+g.symbol);set('ticketPrice',money(ticketEntry()));
  set('available',money(account.cash)+' available');
- $('funding').hidden=false;
+ $('funding').hidden=false;$('leverage').value=String(prior?.leverage||1);
+ chosenStop=prior?.fixedStop??null;chosenTP=prior?.initialTarget??null;noStop=!!prior?.stopDisabled;
  if(prior){
   addedPercent=prior.stakePct||0;stakeBase=addedPercent?0:Math.round(prior.stake*100);
   $('stake').value=prior.stake.toFixed(2);refreshTicket();
@@ -2271,7 +2420,7 @@ function showTicket(){
  if(stale||dlg.open||time<locked||g.status!=='setup')return;
  if(account.cash===0){refill();return}
  if(docked()){$('stake').focus();return}
- dismissTip();hideBar();clearInput();
+ dismissTip();hideBar();clearInput();leaveOrder();
  $('looks').hidden=$('rules').hidden=$('journal').hidden=$('resume').hidden=true;
  $('ticket').hidden=false;dlg.classList.add('tradeDialog');
  set('title','Start Trade');fillTicket(setupDefaults);
@@ -2279,11 +2428,12 @@ function showTicket(){
 }
 function leaveTicket(){
  if(!docked())$('ticket').hidden=true;
- $('resume').hidden=false;dlg.classList.remove('tradeDialog');
+ dlg.classList.remove('tradeDialog')
 }
 function enterTrade(side){
  if((!dlg.open&&!docked())||$('ticket').hidden||stale||time<locked||g.status!=='setup')return;
  const size=refreshTicket();if(!size)return;
+ size.stopDisabled=noStop;size.fixedStop=noStop?null:chosenStop;size.initialTarget=chosenTP;
  size.stakePct=stakeBase===0&&addedPercent?Math.min(100,addedPercent):0;
  leaveTicket();if(dlg.open)dlg.close();openPosition(side,false,size);
 }
@@ -2305,11 +2455,24 @@ startButton.addEventListener('touchend',e=>{
  prevent(e);showTicket();
 },{passive:false});
 for(const b of $('stakeChoices').children)b.onclick=()=>addFraction(+b.dataset.pct);
+for(const b of $('multiples').children)b.onclick=()=>{$('leverage').value=b.dataset.lev;refreshTicket()};
 $('stake').oninput=()=>{addedPercent=0;stakeBase=Math.round(readStake()*100)||0;refreshTicket()};
 $('clearStake').onclick=clearStake;
 $('stakeBox').onclick=e=>{if(e.target===$('stakeBox')||e.target.tagName==='SPAN')$('stake').focus()};
 $('stake').onfocus=e=>e.target.select();
 $('stake').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}};
+$('leverage').oninput=refreshTicket;
+$('removeSL').onclick=()=>{noStop=true;chosenStop=null;refreshTicket()};
+$('addSL').onclick=()=>{noStop=false;chosenStop=null;refreshTicket()};
+$('addTP').onclick=()=>{chosenTP=6;refreshTicket()};
+$('removeTP').onclick=()=>{chosenTP=null;refreshTicket()};
+for(const [id,step] of [['stopLess',-.5],['stopMore',.5],['tpLess',-.5],['tpMore',.5]]){
+ $(id).onclick=()=>{
+  if(id.startsWith('stop'))chosenStop=cent(clamp((chosenStop??automaticDistance())+step,.5,maxStopFor(ticketSize())));
+  else chosenTP=cent(chosenTP+step);
+  refreshTicket();
+ };
+}
 $('long').onclick=()=>enterTrade(1);$('short').onclick=()=>enterTrade(-1);
 
 function save(){
@@ -2334,6 +2497,156 @@ function ping(from,to,dur=.13,vol=.065,delay=0){
  o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+dur+.02);
 }
 $('sound').onclick=()=>{mutedAudio=!mutedAudio;audioIcon();unlock();ping(530,850);try{localStorage.setItem('omcSlingSound',mutedAudio?'off':'on')}catch{}};
+// Exit orders use the same signed distance from entry as the physics engine.
+// All editing and validation happens in the absolute prices shown on the chart.
+let editing=null,orderDrag=null,orderHits=[],tipTimer,repeatDelay,repeatStep;
+const editable=()=>isOpen()&&!stale&&(g.status==='armed'||g.status==='choose');
+const stopShown=()=>g.status==='choose'?Market.nextStop(g):g.stop;
+const orderValue=k=>orderDrag&&orderDrag.kind===k&&orderDrag.moved?orderDrag.value:k==='stop'?stopShown():g.target;
+const offsetFor=price=>cent((price-g.entry)*g.side);
+const legalPrice=(kind,p)=>Number.isFinite(p)&&p>=.01&&p<=999999.99&&(kind==='stop'?offsetFor(p)>=(g.lossLimit??-Infinity)&&offsetFor(p)<cent(g.x):offsetFor(p)>cent(g.x));
+function nearestValid(kind,p){
+ const higher=(kind==='target')===(g.side>0),limit=cent(quote(g.x)+(higher?0.01:-.01));
+ const price=cent(clamp(higher?Math.max(p,limit):Math.min(p,limit),.01,999999.99));
+ if(kind==='stop'&&offsetFor(price)<g.lossLimit)return quote(g.lossLimit);
+ return price;
+}
+function suggestedTarget(){
+ // Nominate the near side of the next level when there's room to take
+ // a profit. For a tight first wall, put it just beyond the breakout.
+ const min=Math.max(g.fee/shareCount(g)+.50,cent(g.x)+1.25);
+ const near=cent(g.wall-.50),tier=Market.stockFor(g.symbol).tier;
+ const reach=[1.5,2,2.5,3][tier];
+ const after=Math.max(min,g.wall+reach);
+ const candidate=near>=min?Math.max(min,Math.min(near,g.x+6+tier)):after;
+ const offset=Math.min(g.side<0?g.entry-.01:Infinity,Math.ceil(candidate*2)/2);
+ return nearestValid('target',quote(offset));
+}
+function showOrderTip(line){
+ set('orderTip',line);$('orderTip').hidden=false;clearTimeout(tipTimer);
+ tipTimer=setTimeout(()=>{$('orderTip').hidden=true},1500);
+}
+function toggleTarget(){
+ if(!isOpen()||stale||dlg.open||orderDrag)return;
+ if(!editable()){showOrderTip('Order edits unlock at the bell');return}
+ clearTimeout(tipTimer);$('orderTip').hidden=true;
+ if(g.target!=null){g.target=null;save();update();return}
+ const price=suggestedTarget();
+ if(!legalPrice('target',price))return;
+ if(!commitOrder('target',offsetFor(price)))return;
+ // When inspecting older bars, bring a newly placed target into reach.
+ const v=frameView;
+ if(v){
+  const y=v.mid-(price-v.center)*v.unit;
+  if(v.X>W-40||y<55||y>H-16){
+   followPrice();if(zoom>1)setZoom(1);
+  }
+ }
+}
+function orderControls(playing){
+ const bar=$('orders');bar.hidden=!playing;
+ if(!playing){orderHits=[];return}
+ const unlocked=editable(),empty=g.target==null;
+ bar.classList.toggle('locked',!unlocked);
+ $('targetEdit').classList.toggle('empty',empty);
+ $('stopEdit').classList.toggle('empty',g.stopDisabled);
+ const a=g.stopDisabled?'':money(quote(orderValue('stop'))),b=empty?'':money(quote(orderValue('target')));
+ set('stopText',g.stopDisabled?(unlocked?'＋ Stop loss':'No stop loss'):'Stop '+a);
+ set('targetText',empty?(unlocked?'＋ Set target':'No target'):'TP '+b);
+ if(unlocked&&!$('orderTip').hidden&&$('orderTip').textContent.includes('unlock'))$('orderTip').hidden=true;
+ for(const id of ['stopEdit','targetEdit']){
+  const stop=id==='stopEdit',el=$(id);
+  const text=!unlocked?'Edit exits between candles':stop?(g.stopDisabled?'Add automatic stop loss':(g.manualStop?'Edit fixed stop at ':'Edit automatic stop at ')+a):empty?'Set profit target':'Remove profit target at '+b;
+  if(el.title!==text){el.title=text;el.setAttribute('aria-label',text)}
+  el.setAttribute('aria-disabled',String(!unlocked));
+ }
+}
+function commitOrder(kind,v){
+ if(!editable()||!legalPrice(kind,quote(v)))return false;
+ if(kind==='stop'){g.stopDisabled=false;g.stop=cent(v);g.manualStop=true}
+ else g.target=cent(v);
+ save();update();return true;
+}
+function readOrder(){
+ const raw=$('editPrice').value.trim().replace(/^\$/,'').replace(',','.');
+ return /^\d{1,6}(?:\.\d{0,2})?$/.test(raw)?cent(Number(raw)):NaN;
+}
+function refreshEditor(){
+ if(!editing)return;
+ const p=readOrder(),valid=legalPrice('stop',p);
+ const higher=g.side<0;
+ const value=valid?netAt(offsetFor(p)):null;
+ $('editPrice').setAttribute('aria-invalid',String(!valid));
+ $('priceHint').classList.toggle('invalid',!valid);
+ set('priceHint',!Number.isFinite(p)?'Enter a price with up to two decimal places.':p<.01?'The lowest price is $0.01.':offsetFor(p)<g.lossLimit?'Your stake limits this stop to '+money(quote(g.lossLimit))+'.':'Choose a price '+(higher?'above ':'below ')+money(quote(g.x))+'.');
+ $('saveOrder').disabled=!valid;
+ set('netValue',valid?change(value):'—');
+ $('netValue').style.color=valid?uiTone(value):'var(--muted)';
+}
+function restoreStop(){
+ if(!editable())return;
+ g.stopDisabled=false;g.manualStop=false;g.stop=Market.resetStop(g);
+ save();update();
+}
+function openStop(){
+ if(!isOpen()||stale||dlg.open||orderDrag)return;
+ if(!editable()){showOrderTip('Order edits unlock at the bell');return}
+ if(g.stopDisabled){restoreStop();return}
+ clearInput();editing='stop';
+ $('priceEditor').hidden=false;dlg.classList.add('exitDialog');
+ $('looks').hidden=$('rules').hidden=$('journal').hidden=$('resume').hidden=true;
+ set('title','Stop loss');
+ set('editPosition',(g.side>0?'Long':'Short')+'  ·  Entry '+money(g.entry)+'  ·  Now '+money(quote(g.x)));
+ set('editLabel','Stop price');
+ set('netLabel',g.fee?'Net after '+money(g.fee)+' fee':'Net profit or loss');
+ $('editPrice').value=quote(stopShown()).toFixed(2);
+ set('saveOrder','Set fixed stop');set('exitMode','A fixed stop stays at this price across candles. The automatic stop follows the trade at each close.');
+ $('clearOrder').hidden=!g.manualStop;
+ set('clearOrder','Restore auto stop · '+money(quote(Market.resetStop(g))));
+ refreshEditor();dlg.showModal();dlg.scrollTop=0;
+}
+function stopRepeating(){clearTimeout(repeatDelay);clearInterval(repeatStep)}
+function leaveOrder(){
+ stopRepeating();editing=null;dlg.classList.remove('exitDialog');
+ $('priceEditor').hidden=true;$('resume').hidden=false;
+}
+function adjustPrice(by){
+ if(!editing)return;
+ const old=readOrder(),fallback=quote(stopShown());
+ const next=nearestValid(editing,(Number.isFinite(old)?old:fallback)+by);
+ $('editPrice').value=next.toFixed(2);refreshEditor();
+}
+$('editPrice').oninput=refreshEditor;
+$('editPrice').onfocus=e=>e.target.select();
+$('editPrice').onkeydown=e=>{
+ if(e.key==='ArrowUp'||e.key==='ArrowDown'){prevent(e);adjustPrice(e.key==='ArrowUp'?0.01:-.01)}
+};
+for(const [id,step] of [['priceDown',-.1],['priceUp',.1]]){
+ const el=$(id);
+ el.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return;
+  prevent(e);track(el,e.pointerId);stopRepeating();adjustPrice(step);
+  repeatDelay=setTimeout(()=>{repeatStep=setInterval(()=>adjustPrice(step),90)},415);
+ });
+ for(const name of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(name,stopRepeating);
+ el.onclick=e=>{if(!window.PointerEvent||!e.detail)adjustPrice(step)};
+ el.oncontextmenu=prevent;
+}
+$('priceEditor').onsubmit=e=>{
+ prevent(e);
+ if(!editing||!editable())return;
+ const p=readOrder();
+ if(legalPrice(editing,p)&&commitOrder(editing,offsetFor(p)))dlg.close();else refreshEditor();
+};
+$('clearOrder').onclick=()=>{
+ if(!editing||!editable())return;
+ restoreStop();dlg.close();
+};
+$('removeOrder').onclick=()=>{
+ if(editing!=='stop'||!editable())return;
+ g.stopDisabled=true;g.manualStop=false;orderHits=[];
+ save();update();dlg.close();
+};
 function showOrigin(){
  set('originInfo','Simulated price action');
  set('sourceLine','Starting prices from ');
@@ -2342,6 +2655,7 @@ function showOrigin(){
 function resetView(){
  hideBar();showOrigin();
  dismissTip();
+ clearTimeout(tipTimer);$('orderTip').hidden=true;
  clearInput();extra=0;freeze=0;impact=null;snap=null;shatter=0;glow=0;lastEvent='';
  followPrice();
 }
@@ -2373,10 +2687,15 @@ function openResult(celebrate=false){
  dismissTip();hideBar();
  const win=g.result>0,repeat=repeatSettings(),side=g.side>0?'Long':'Short';
  set('outcome',g.bankrupt?'Bankruptcy #'+account.bankruptcies:win?'Great trade!':'Trade closed');
- set('closedSymbol','$'+g.symbol);set('closedSide',side);
+ set('closedSymbol','$'+g.symbol);set('closedSide',side+' '+g.leverage+'×');
  set('netWin',change(g.result));$('netWin').style.color=uiTone(g.result);
  set('tradeReturn',returnText(g.result,g.stake)+' on '+money(g.stake));
  set('closeReason',g.reason);set('closePrice',money(quote(g.x)));
+ $('slipRow').hidden=!g.fill;
+ if(g.fill){
+  set('slipTag',(g.gap.through==='stop'?'Stop ':'Target ')+money(g.fill.order));
+  set('slipValue',change(g.fill.diff)+' vs. order');$('slipValue').style.color=uiTone(g.fill.diff);
+ }
  set('newBalance',money(account.cash));
  $('nextPreview').hidden=!repeat;
  if(repeat){
@@ -2427,8 +2746,11 @@ function openPosition(side,preview=false,size=null,repeating=false){
  const {seed,symbol}=repeating?upcoming():g;
  series=Market.historyFor(seed,symbol);
  g=Market.newTrade(seed,side,series,symbol);
- if(preview)size=sizePosition(1000,500,g.entry);
+ if(preview)size=sizePosition(1000,500,1,g.entry);
  Object.assign(g,size);g.surprise=surprise;
+ if(g.fixedStop!=null){g.stop=-g.fixedStop;g.manualStop=true}
+ g.stop=cent(Math.max(g.stop,g.lossLimit??-Infinity));
+ if(g.initialTarget!=null)g.target=g.initialTarget;
  chart.setAttribute('aria-label',g.symbol+'. '+(side>0?'Long':'Short')+' trade from '+money(g.entry)+'.');
  resetView();
  if(preview){
@@ -2449,10 +2771,6 @@ function launch(){
  if(g.active)rememberNews(g.active);
  if(amount){
   glow=.1;glowColor=tone(g.side);
-  if(g.grade==='perfect')ping(720,1080,.13,.035,.085);
-  if(!reduce&&$('zoneFeedback').animate){
-   $('zoneFeedback').animate([{transform:'translateY(4px)',opacity:.25},{transform:'translateY(0)',opacity:1}],{duration:150,easing:'ease-out'});
-  }
   if(!reduce){
    snap={at:g.x,t:time,p:amount};
    // Keep the game clock, pointer capture and meter values independent of the effect.
@@ -2476,10 +2794,11 @@ function launch(){
 function clearInput(){
  held=false;button=null;
 }
+const closingDuringPause=()=>g.rest>0&&g.t+g.recoveryClock>=Market.period-1e-7;
 function press(id){
- if(g.status==='live'&&g.air)return;
+ if(g.status==='live'&&(g.air||closingDuringPause()))return;
  dismissTip();
- if(stale||demo||dlg.open||!isOpen()||button!==null||time<locked)return;
+ if(orderDrag||stale||demo||dlg.open||!isOpen()||button!==null||time<locked)return;
  if(g.status==='choose'){
   const a=quote(g.open),b=quote(g.x),high=quote(g.high),low=quote(g.low);
   series.push([a,Math.max(a,b,high,low),Math.min(a,b,high,low),b,Math.min(2,Math.abs(a-b)/3+.75)]);
@@ -2490,6 +2809,10 @@ function press(id){
    glowColor=tone(gap.sign);glow=.3;
    if(g.status==='liquidated'){
     closeTrade((gap.sign>0?'Gap up':'Gap down')+' (stake depleted)');return;
+   }
+   if(gap.through){
+    closeTrade((gap.sign>0?'Gap up':'Gap down')+(gap.through==='target'?' (take profit)':' (stop loss)'));
+    return;
    }
    if(g.status==='floor'){closeTrade('Price floor reached');return}
   }
@@ -2505,13 +2828,17 @@ function release(id){
  else held=false;
 }
 function closeTrade(reason){
+ dropOrder(true);
  if(demo||stale||g.status==='closed')return;
  clearInput();const p=profit(),bal=cent(account.cash+p);
+ if(g.gap&&g.gap.through){
+  g.fill={price:quote(g.x),order:quote(g.gap.order),diff:cent(p-netAt(g.gap.order))};
+ }
  g.status='closed';g.result=p;g.reason=reason;g.charge=0;
  g.bankrupt=account.cash>0&&bal===0;
  if(g.bankrupt)account.bankruptcies++;
  account.cash=bal;account.n++;tallyTrade(p);
- account.log.unshift({bankrupt:g.bankrupt,symbol:g.symbol,stake:g.stake,exposure:g.exposure,entry:g.entry,exit:quote(g.x),side:g.side,pnl:p,candles:g.n,breaks:g.cleared,reason});account.log=account.log.slice(0,30);
+ account.log.unshift({bankrupt:g.bankrupt,symbol:g.symbol,stake:g.stake,leverage:g.leverage,exposure:g.exposure,entry:g.entry,exit:quote(g.x),side:g.side,pnl:p,candles:g.n,breaks:g.cleared,reason,fill:g.fill});account.log=account.log.slice(0,30);
  saveChange();locked=time;
  if(p>0){ping(505,920);ping(805,1420,.22,.06,.11)}
  else ping(220,65,.27);
@@ -2525,7 +2852,8 @@ function flightUpdate(dt){
  if(auto){
   if(!g.air&&!held)held=true;
   if(!g.rest&&held&&g.charge>0){
-   const zone=Market.zones(g),charge=zone?(zone.perfectLow+zone.perfectHigh)/2:.8;
+   const balance=(g.wall-g.x);
+   const charge=(g.cleared===0&&g.hits===0&&g.wall<=3)? 0.75:clamp(.69+balance*.019+(g.shot===2? 0.07:0),.72,.99);
    if(g.charge>=charge)launch();
   }
  }
@@ -2542,8 +2870,9 @@ function flightUpdate(dt){
   }
  }
  if(demo){if(g.status!=='live')freeze=1.25;return}
- if(g.status==='liquidated')closeTrade('Stake depleted');
- else if(g.status==='floor')closeTrade('Price floor reached');
+ if(g.status==='target')closeTrade(g.n===1?'Target at first close':'Take profit hit');
+ else if(g.status==='liquidated')closeTrade('Stake depleted');
+ else if(g.status==='stop'||g.status==='floor')closeTrade(g.status==='stop'?'Stop hit':'Price floor reached');
  else if(g.status==='choose'){
   clearInput();g.charge=0;locked=time+.3;ping(520,720,.2);save();
  }else if(performance.now()-lastSave>400)save();
@@ -2621,7 +2950,7 @@ let displayedSymbol=null,shownBalance=null;
 const volButton=$('volTag'),volTip=$('volTip');
 function displayTip(open){
  if(open)hideBar();
- if(open&&(dlg.open||stale))return;
+ if(open&&(dlg.open||orderDrag||stale))return;
  volButton.setAttribute('aria-expanded',String(!!open));
  volTip.hidden=!open;
 }
@@ -2653,42 +2982,10 @@ function showInstrument(){
  const description=[
   'A charge moves the price less. Hitting a wall produces a gentler rebound.',
   'A charge moves the price a moderate distance. Hard hits cause a medium rebound.',
-  'Shots travel farther. The Good zone is a little wider.',
-  'Shots travel farthest. The Good zone is widest, but a miss can rebound sharply.'
+  'Shots travel farther. You have a wider window to break through a wall with a soft hit.',
+  'Shots travel farthest. The soft-hit window is widest, but hard hits can still rebound sharply.'
  ][info.tier];
  set('stockFeel',description);set('volDescription',description);
-}
-let meterCache=null;
-function updateMeter(flying,waiting,last){
- const shot=flying&&g.released,amount=shot?shot.p:g.charge;
- const gauge=$('gauge'),band=$('zoneBand'),core=$('zoneCenter');
- // Forecast once at rest and at each reversal. The launch uses the
- // same stored bounds as the visible meter, including after a pause.
- const key=shot||g.sweep||[g.shot,g.n,g.x,g.v,g.wall,g.lossLimit,g.surprise,g.chargeDir].join('/');
- if(meterCache?.owner!==g||meterCache.key!==key){
-  const z=shot?shot.band:Market.zones(g);
-  meterCache={owner:g,key,z};
-  band.hidden=!z;
-  if(z){
-   const w=z.high-z.low;
-   band.style.left=z.low*100+'%';band.style.width=w*100+'%';
-   core.style.left=(z.perfectLow-z.low)/w*100+'%';
-   core.style.width=(z.perfectHigh-z.perfectLow)/w*100+'%';
-   gauge.setAttribute('aria-label','Launch power. Good '+Math.round(z.low*100)+' to '+Math.round(z.high*100)+' percent. Perfect '+Math.round(z.perfectLow*100)+' to '+Math.round(z.perfectHigh*100)+' percent.');
-  }else gauge.setAttribute('aria-label','Launch power');
- }
- const p=last&&!flying?Math.max(1,Math.round(amount*100)):Math.round(amount*100);
- set('pct',p+'%');gauge.setAttribute('aria-valuenow',p);
- $('fill').style.transform='scaleX('+(flying?0:amount)+')';$('pointer').style.left=amount*100+'%';
- const feedback=$('zoneFeedback');
- const grade=flying||waiting?g.grade:'';
- const result={perfect:'Perfect',good:'Good',early:'Underpowered',late:'Overpowered'};
- const cracked=g.hp===1&&(!flying||g.recoil>0||g.brake>0);
- const msg=cracked?'Next Good breaks':result[grade]||(meterCache.z?.boost?'News boost':'');
- if(feedback.textContent!==msg){
-  feedback.dataset.grade=cracked?'good':grade||(meterCache.z?.boost?'perfect':'');
-  set('zoneFeedback',msg);
- }
 }
 function update(){
  showInstrument();
@@ -2716,9 +3013,10 @@ function update(){
   $('portfolio').classList.toggle('longRate',totalRate.length>8||money(account.cash).length>9||change(realized).length>10);
   $('portfolio').setAttribute('aria-label','Portfolio '+money(account.cash)+'. Total P/L '+change(realized)+', '+totalRate+'. View trade history.');
  }
- set('positionSide',name);
+ const lev=g.leverage?g.leverage+'×':'1×';
+ set('positionLev',lev);
  if($('mode').dataset.side!==side){symbol('mode',g.side>0?'up':'down');$('mode').dataset.side=side}
- const label=name+(g.exposure?', '+money(g.exposure)+' position':'');
+ const label=name+' · '+lev+' leverage'+(g.exposure?' · '+money(g.exposure)+' position':'');
  if($('mode').title!==label){$('mode').title=label;$('mode').setAttribute('aria-label',label)}
  set('clock',setup||closed||choose?'':last?'Bell':(Math.ceil(Math.max(0,Market.period-g.t)*10)/10).toFixed(1)+'s');
  terminal.classList.toggle('charging',playing&&held&&!waiting&&!flying);
@@ -2728,6 +3026,7 @@ function update(){
   $('dial').classList.toggle('ending',g.t>=Market.period-2);
  }
  $('setup').hidden=!demo;$('summary').hidden=setup;
+ orderControls(playing);
  $('playActions').hidden=!playing;$('result').hidden=!closed;$('again').hidden=!closed;
  $('repeatOpen').hidden=!closed||!account.cash;
  $('instruments').hidden=setup||closed;$('meterArea').hidden=choose;
@@ -2753,7 +3052,15 @@ function update(){
  set('tradePct',returnText(sum,g.stake));$('tradePct').style.color=uiTone(sum);
  set('basis',closed?'':'Entry '+money(g.entry));
  if(closed){
-  set('end',g.reason+' at '+money(quote(g.x)));$('banked').classList.toggle('wipe',!!g.bankrupt);set('banked',g.bankrupt?'Bankruptcy #'+account.bankruptcies:'');
+  set('end',g.fill?g.reason:g.reason+' at '+money(quote(g.x)));$('banked').classList.toggle('wipe',!!g.bankrupt);set('banked',g.bankrupt?'Bankruptcy #'+account.bankruptcies:'');
+  $('gapReceipt').hidden=!g.fill;
+  if(g.fill){
+   set('gapEvent',g.gap.title);$('gapEvent').style.color=uiTone(g.gap.sign);
+   set('gapQuotes',money(quote(g.gap.from))+' → '+money(g.fill.price));
+   set('orderName',g.gap.through==='stop'?'Stop price':'TP price');
+   set('orderPrice',money(g.fill.order));set('fillPrice',money(g.fill.price));
+   set('fillDelta',change(g.fill.diff));$('fillDelta').style.color=uiTone(g.fill.diff);
+  }
   return;
 
  }
@@ -2768,17 +3075,19 @@ function update(){
  sling.classList.toggle('pressed',held&&!waiting&&!flying);
  sling.classList.toggle('flying',flying);
  sling.classList.toggle('bouncing',bouncing);
- sling.setAttribute('aria-disabled',String(flying));
+ sling.setAttribute('aria-disabled',String(flying||closingDuringPause()));
  let task='Hold to charge';
  if(choose)task='Next candle';
  else if(waiting){
-  task=(held?'Queued · ':'Ready in ')+(Math.ceil(g.rest*10)/10).toFixed(1)+'s';
+  task=closingDuringPause()?'Closing candle':(held?'Queued · ':'Ready in ')+(Math.ceil(g.rest*10)/10).toFixed(1)+'s';
   $('restBar').style.transform='scaleX('+(1-g.rest/g.restTotal)+')';
  }else if(flying)task=bouncing?'Rebounding':'In flight';
  else if(last)task=held?'Release':'Tap to launch';
  else if(held)task='Release';
  set('slingText',task);
- if(!choose)updateMeter(flying,waiting,last);
+ const p=last&&!flying?Math.max(1,Math.round(g.charge*100)):Math.round(g.charge*100);
+ set('pct',p+'%');$('gauge').setAttribute('aria-valuenow',p);
+ $('fill').style.transform='scaleX('+g.charge+')';$('pointer').style.left=g.charge*100+'%';
  if(news)showNews(news,choose);
 }
 
@@ -2927,6 +3236,86 @@ function drawStudy(X,step,thick,narrow){
  label(value===null?'—':value.toFixed(1),pad+(narrow?43:51),tagY,violet,sz+1,760,'left');
  c.restore();
 }
+function paintOrders(Y,pad,narrow){
+ orderHits=[];
+ const filled=g.status==='closed'&&g.fill;
+ if(!isOpen()&&!filled)return;
+ const canMove=editable(),minY=toolbar+17,maxY=H-16;
+ const list=[];
+ if(!g.stopDisabled)list.push({kind:'stop',value:orderValue('stop'),col:'#ff96ab',bg:'#441f2d'});
+ if(g.target!=null)list.push({kind:'target',value:orderValue('target'),col:'#84ffd7',bg:'#123c35'});
+ if(filled&&list.length===2)list.splice(g.gap.through==='stop'?1:0,1);
+ for(const o of list){o.y=Y(o.value);o.tag=clamp(o.y,minY,maxY)}
+ list.sort((a,b)=>a.y-b.y);
+ if(list.length===2&&list[1].tag-list[0].tag<44){
+  const center=clamp((list[0].tag+list[1].tag)/2,minY+22,maxY-22);
+  list[0].tag=center-22;list[1].tag=center+22;
+ }
+ for(const o of list){
+  const {tag,y,kind,col,bg}=o,active=orderDrag&&orderDrag.kind===kind&&orderDrag.moved;
+  const labelText=(y<toolbar?'↑ ':y>H-4?'↓ ':'')+(kind==='stop'?'SL  ':Market.opening(g)?'TP at bell  ':'TP  ')+money(quote(o.value));
+  const size=narrow?11.6:13;
+  c.font=chartFace(labelText,size,700);
+  const width=Math.ceil(c.measureText(labelText).width)+(canMove?32:17);
+  if(Math.abs(tag-y)>6&&y>44&&y<H-4){
+   stroke(pad+width-5,tag,pad+width+9,y,col+'ca',1.35);
+   dot(pad+width+9,y,2.2,col);
+  }
+  rect(pad-1,tag-14,width+2,28,active?col:col+'91',4);
+  rect(pad,tag-13,width,26,bg,3);
+  if(canMove)for(let x of [8,12])for(let n of [-4,0,4])dot(pad+x,tag+n,1.08,col);
+  label(labelText,pad+(canMove?21:8),tag+.3,col,size,700,'left');
+  orderHits.push({kind,y,tag,right:pad+width,source:o.value});
+ }
+}
+function orderAt(point,mouse=false){
+ if(!editable()||point.y<toolbar||point.y>=H)return null;
+ for(const tag of orderHits){
+  if(point.x<tag.right+6&&Math.abs(point.y-tag.tag)<=21)return {...tag,handle:true};
+ }
+ let hit=null,best=mouse?6:10;
+ for(const tag of orderHits){
+  const gap=Math.abs(point.y-tag.y);
+  if(gap<=best){hit=tag;best=gap}
+ }
+ return hit;
+}
+function startOrder(pt,mouse){
+ const hit=orderAt(pt,mouse);
+ if(hit)orderDrag={...hit,from:pt,value:hit.source,v:frameView,moved:false};
+}
+function dropOrder(cancel=false){
+ const d=orderDrag;
+ if(!d)return;
+ orderDrag=null;$('orderReadout').hidden=true;$('plot').classList.remove('adjusting');
+ chart.classList.remove('orderMove');
+ if(cancel||!editable())return;
+ if(!d.moved){
+  if(d.kind==='stop')openStop();
+  else showOrderTip('Drag the line to adjust · Tap × to remove');
+  return;
+ }
+ if(d.value!==d.source)commitOrder(d.kind,d.value);
+}
+function moveOrder(pt){
+ const d=orderDrag;if(!d)return false;
+ const dx=pt.x-d.from.x,dy=pt.y-d.from.y;
+ if(!d.moved&&Math.hypot(dx,dy)<4)return true;
+ if(!d.moved&&Math.abs(dx)>Math.abs(dy)*1.5&&!d.handle){dropOrder(true);return false}
+ if(!d.moved&&Math.abs(dy)<3)return true;
+ d.moved=true;
+ const v=d.v,y=clamp((d.y<44||d.y>H-4?d.tag:d.y)+dy,40,H-4);
+ let price=v.center+(v.mid-y)/v.unit;
+ if(Math.abs(price-Math.round(price))*v.unit<2.5)price=Math.round(price);
+ if(d.kind==='target'&&Math.abs(price-quote(g.wall))*v.unit<4)price=quote(g.wall);
+ price=nearestValid(d.kind,price);
+ d.value=offsetFor(price);
+ const net=netAt(d.value);
+ chart.classList.add('orderMove');$('plot').classList.add('adjusting');
+ set('dragQuote',(d.kind==='stop'?'Stop ':'Target ')+money(price));set('dragNet','Net '+change(net));
+ $('dragNet').style.color=uiTone(net);$('orderReadout').hidden=false;
+ return true;
+}
 // Render only from elapsed game time and price coordinates. Recenter, zoom
 // and pause remain coherent, and particles never consume market randomness.
 function motionLayer(X,Y,thick,unit,narrow,tiny){
@@ -3029,9 +3418,11 @@ function paint(dt){
  const step=Math.max(3,baseX/(narrow?12:16)*zoom);
  const thick=clamp(Math.max(step*.87,(narrow?19:25)*Math.min(zoom,1)),4,narrow?39:56);
  const setup=g.status==='setup';
- // Fit the opening range or the live candle before applying zoom.
- let lower=setup?Math.min(g.bottom-g.entry-.85,-5.35):Math.min(g.low-.3,g.open-5.35);
- let upper=setup?Math.max(g.top-g.entry+.85,5.35):Math.max(g.wall+.85,g.high+.4,g.open+3.75);
+ // Frame at 1x first, then scale both axes. The current wall or trailing stop
+ // can no longer cancel a zoom-out, even late in a long move.
+ const viewStop=g.stopDisabled?g.open-5.35:stopShown(),viewTarget=g.target;
+ let lower=setup?Math.min(g.bottom-g.entry-.85,-5.35):Math.min(Math.max(viewStop,g.open-13),g.low-.3,g.open-5.35);
+ let upper=setup?Math.max(g.top-g.entry+.85,5.35):Math.max(g.wall+.85,g.high+.4,g.open+3.75,viewTarget==null?g.open:Math.min(viewTarget+.8,Math.max(g.x,g.open)+13));
  if(g.gap){
   lower=Math.min(lower,g.gap.from-.85);upper=Math.max(upper,g.gap.from+.85);
  }
@@ -3050,7 +3441,7 @@ function paint(dt){
   upper=Math.max(upper,Math.min(fitHigh+padding,g.open+cameraRoom));
  }
  if(worldMin==null){worldMin=lower;worldMax=upper}
- const lerp=reduce?1:Math.min(1,dt*11);
+ const lerp=orderDrag?0:reduce?1:Math.min(1,dt*11);
  worldMin+=(lower-worldMin)*lerp;worldMax+=(upper-worldMax)*lerp;
  const base=worldMax-worldMin;
  let focus=(worldMin+worldMax)/2,span=(pan?pan.span:base)/zoom;
@@ -3091,8 +3482,8 @@ function paint(dt){
  if(pan){
   pan.at=g.n+(baseX-X)/step;
   // Preserve the user's horizontal pan and scale. Let go of the vertical
-  // axis only while dragging or looking back in history.
-  if(isOpen()&&X<=W&&!gesture){
+  // axis only while dragging, editing an order, or looking back in history.
+  if(isOpen()&&X<=W&&!gesture&&!orderDrag){
    const price=g.entry+s*g.x,reach=span*(.5-priceMargin);
    center=pan.price=clamp(center,price-reach,price+reach);
   }
@@ -3112,7 +3503,7 @@ function paint(dt){
  frameView={X,baseX,lastX,step,thick,unit,center,span,mid,n:g.n,z:zoom};
  const firstPrice=Math.max(0,center-(H-mid)/unit),lastPrice=center+mid/unit;
  c.save();c.beginPath();c.rect(0,0,W,H);c.clip();
- const priceY=Y(g.x),openY=Y(g.open),barrierY=Y(g.wall),supportY=setup?P(g.bottom):-Infinity;
+ const priceY=Y(g.x),openY=Y(g.open),barrierY=Y(g.wall),stopY=setup?P(g.bottom):g.stopDisabled?-Infinity:Y(orderValue('stop')),targetY=g.target==null?null:Y(orderValue('target'));
  const ink=g.x===g.open?white:tone((g.x-g.open)*s);
  const pad=narrow?9:15,sz=narrow?11.5:13;
  rect(0,0,W,H,chartBase);
@@ -3125,10 +3516,20 @@ function paint(dt){
  for(let p=Math.max(row,Math.ceil(firstPrice/row)*row);p<=lastPrice;p+=row){
   const y=Math.round(P(p))+.5;
   stroke(0,y,W,y,gridInk+'a0');
-  if(y>top+8&&y<H-17&&Math.abs(y-priceY)>(priceNews?76:28)&&Math.abs(y-supportY)>21&&Math.abs(y-barrierY)>20)
+  if(y>top+8&&y<H-17&&Math.abs(y-priceY)>(priceNews?76:28)&&Math.abs(y-stopY)>21&&Math.abs(y-barrierY)>20&&(targetY==null||Math.abs(y-targetY)>19))
    label(money(p),W-pad,y-2,'#8396a7',narrow?10.5:12,530,'right');
  }
  for(let x=X%(step*2);x<W;x+=step*2)stroke(x+.5,0,x+.5,H,gridInk+'a0');
+ const edge=clamp(stopY,0,H);
+ const dangerTop=setup?0:s===1?edge:0,dangerEnd=setup?0:s===1?H:edge;
+ if(!setup&&stopY>=0&&stopY<=H){
+  // Shade the risk beyond the current stop without obscuring older candles.
+  const left=clamp(X-thick*.62,0,W);
+  c.save();c.beginPath();c.rect(left,dangerTop,W-left,dangerEnd-dangerTop);c.clip();
+  rect(left,dangerTop,W-left,dangerEnd-dangerTop,red+'0d');
+  for(let i=left;i<W+(dangerEnd-dangerTop);i+=13)stroke(i,dangerTop,i-(dangerEnd-dangerTop),dangerEnd,red+'14',1.7);
+  c.restore();
+ }
  const column=c.createLinearGradient(0,0,0,H);column.addColorStop(0,ice+'00');column.addColorStop(.47,ice+'11');column.addColorStop(1,ice+'00');
  rect(X-thick,0,thick*2,H,column);
  for(let j=0;j<series.length;j++){
@@ -3194,7 +3595,11 @@ function paint(dt){
   }
  }
  drawWall(quote(g.wall),barrierY,setup?green:gold,true);
- if(setup)drawWall(g.bottom,supportY,red,false);
+ if(setup)drawWall(g.bottom,stopY,red,false);
+ else{
+  if(!g.stopDisabled)stroke(0,stopY,W,stopY,red,orderDrag&&orderDrag.kind==='stop'?2.25:1.5,[6,4]);
+  if(targetY!=null)stroke(0,targetY,W,targetY,green,orderDrag&&orderDrag.kind==='target'?2.35:1.7,[8,4]);
+ }
  motionLayer(X,Y,thick,unit,narrow,tiny);
  const centerH=Math.max(Math.abs(priceY-openY),4);
  const bodyTop=(priceY+openY-centerH)/2;
@@ -3221,12 +3626,26 @@ function paint(dt){
  const left=(s===1?'Resistance':'Support')+'  $'+Number(Math.max(.01,quote(g.wall)).toFixed(2));
  const leftWidth=narrow&&W<345;
  const offset=leftWidth?10.2:sz;
+ paintOrders(Y,pad,narrow);
  let wallBadge=barrierY;
+ const room=(y,gap)=>orderHits.every(o=>Math.abs(o.tag-y)>=gap);
  const labelLevel=(txt,yy,price,sign,col,bg,pips=0)=>{
   if(yy<toolbar-2||yy>H-10)return;
   const marker=pivotDots.find(o=>o.price===price&&o.x<pad+150);
   let y=marker?clamp(yy-sign*19,toolbar+15,H-14):yy;
-  if(!setup)wallBadge=y=clamp(y,toolbar+15,H-14);
+  if(!setup&&orderHits.length){
+   const a=toolbar+15,b=H-14;
+   y=clamp(y,a,b);
+   if(!room(y,28)){
+    let best=Infinity,at=y;
+    for(let test=a;test<=b;test++){
+     const cost=Math.abs(test-y)+(room(test,28)?0:room(test,25)?1000:2000);
+     if(cost<best){best=cost;at=test}
+    }
+    y=at;
+   }
+   wallBadge=y;
+  }
   if(setup){
    y=clamp(y,toolbar+15,H-15);
    if(sign>0){y=Math.min(y,H-46);wallBadge=y}
@@ -3236,8 +3655,9 @@ function paint(dt){
   badge(txt,pad,y,col,bg,offset,'left',pips);
  };
  labelLevel(left,barrierY,quote(g.wall),s,setup?green:gold,setup?'#143e37':'#443720',setup?0:g.hp);
- if(setup)labelLevel('Support  $'+g.bottom,supportY,g.bottom,-1,red,'#462231');
- if(!setup&&Math.abs(openY-wallBadge)>29&&openY>toolbar+14&&openY<H-13)
+ if(setup)labelLevel('Support  $'+g.bottom,stopY,g.bottom,-1,red,'#462231');
+ else if(!isOpen()&&!g.fill&&stopY>=toolbar+14&&stopY<H-11)badge('Stop  '+money(quote(g.stop)),pad,stopY,red,'#462231',offset);
+ if(!setup&&!g.fill&&Math.abs(openY-wallBadge)>29&&Math.abs(openY-stopY)>29&&room(openY,30)&&openY>toolbar+14&&openY<H-13)
   badge('Open  '+money(quote(g.open)),pad,openY,'#c3d2df','#223244',offset);
  const cue=priceY<toolbar+13?'↑ ':priceY>H-15?'↓ ':X>W?'→ ':'';
  const nearLabel=X>W-(narrow?91:110)&&X<W+18&&!cue;
@@ -3259,7 +3679,7 @@ function paint(dt){
   drawPriceNews(c,priceNews,Math.min(W-pad,right)-w,y,w,h,time-priceNews.since);
  }
  if(impact&&(impact.hit==='break'||g.recoil>0||g.brake>0)&&impact.age<.74&&!reduce&&Y(impact.level)>0&&Y(impact.level)<H){
-  const txt=impact.hit==='break'?(s>0?'BREAKOUT':'BREAKDOWN'):impact.hit==='chip'?'CRACKED':'REBOUND';
+  const txt=impact.hit==='break'?'BREAKOUT':impact.hit==='hard'?'REBOUND':'WALL HIT';
   c.globalAlpha=Math.min(1,(.74-impact.age)*4);
   const at=clamp(Y(impact.level)-s*(22+impact.age*23),toolbar+15,H-18);
   // Float the contact caption clear of the live quote and price tags.
@@ -3267,7 +3687,7 @@ function paint(dt){
   c.font=chartFace(txt,size,700);
   const l=tx-Math.ceil(c.measureText(txt).width)-16;
   const clear=y=>(l>pad+159||Math.abs(y-wallBadge)>25)&&
-   (l>pad+117||Math.abs(y-openY)>25);
+   (l>pad+117||Math.abs(y-openY)>25)&&(l>pad+132||room(y,26));
   const pos=[at,at-s*12,at-s*24,at+s*50,at+s*62].find(y=>y>toolbar+12&&y<H-13&&clear(y));
   if(pos!==undefined&&l>pad&&tx<W-(narrow?82:108)){
    const col=impact.hit==='break'?tone(s):red;
@@ -3335,7 +3755,8 @@ function renderPortfolio(live){
  for(const r of account.log){
   const row=add(list,'details'),summary=add(row,'summary');
   const name=add(summary,'span',r.symbol?'$'+r.symbol:'Trade','tradeName');
-  add(name,'small',r.side>0?'Long':'Short');
+  const position=add(name,'small',r.side>0?'Long':'Short');
+  if(r.leverage)add(position,'b',r.leverage+'×');
   const result=add(summary,'span',change(r.pnl),'tradeReturn');
   result.style.color=uiTone(r.pnl);
   if(r.stake)add(result,'small',returnText(r.pnl,r.stake));
@@ -3366,7 +3787,7 @@ function showDialog(ledger=false,styles=false,ranking=false){
  newsOptions();
  if(dlg.open||stale)return;
  const live=isOpen();
- $('resume').hidden=false;clearInput();
+ dropOrder(true);leaveOrder();clearInput();
  set('title',ranking?'Leaderboard':styles?'Terminal colors':ledger?'Portfolio':live?'Paused':'How to play');
  set('resume',live?'Resume':'Back to chart');
  $('looks').hidden=!styles;$('rules').hidden=ledger||styles||ranking;$('journal').hidden=!ledger;
@@ -3379,7 +3800,7 @@ function showDialog(ledger=false,styles=false,ranking=false){
 $('portfolio').onclick=()=>showDialog(true);$('help').onclick=()=>showDialog();
 $('resume').onclick=$('close').onclick=()=>{if(stale)location.reload();else{unlock();dlg.close()}};
 dlg.oncancel=e=>{if(stale)e.preventDefault()};
-dlg.onclose=()=>{dlg.classList.remove('portfolioDialog');leaveBoard();leaveTicket();syncDock();$('looks').hidden=true;prev=performance.now();if(auto&&!g.air)held=true};
+dlg.onclose=()=>{dlg.classList.remove('portfolioDialog');leaveBoard();leaveTicket();syncDock();$('looks').hidden=true;leaveOrder();prev=performance.now();if(auto&&!g.air)held=true};
 
 function prevent(e){if(e.cancelable)e.preventDefault()}
 function track(el,id){
@@ -3416,10 +3837,11 @@ if(!window.PointerEvent){
 sling.addEventListener('contextmenu',e=>e.preventDefault());
 sling.addEventListener('click',e=>{if(!e.detail&&g.status==='choose')press('click')});
 window.addEventListener('keydown',e=>{
- if(tour.open||resultDlg.open||(!isOpen()&&e.target===$('stake')))return;
+ if(tour.open||resultDlg.open||(!isOpen()&&(e.target===$('stake')||e.target===$('leverage'))))return;
  if(e.code==='Escape'&&!volTip.hidden){dismissTip();e.preventDefault();return}
  if(e.target===volButton&&e.code==='Space'&&!volTip.hidden&&volButton.matches(':focus-visible'))return;
- if(dlg.open||e.metaKey||e.ctrlKey||e.altKey||stale)return;
+ if(orderDrag&&e.code==='Escape'){dropOrder(true);points.clear();beginDrag();return}
+ if(dlg.open||orderDrag||e.metaKey||e.ctrlKey||e.altKey||stale)return;
  if(e.code==='Space'&&isOpen()){e.preventDefault();if(!e.repeat)press('key');return}
  if(e.repeat)return;
  if(e.code==='KeyX')exit();
@@ -3436,7 +3858,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&!demo&&g.s
 window.addEventListener('pagehide',()=>{if(isOpen())save()});
 window.addEventListener('storage',e=>{
  if(e.key!==storeKey||!e.newValue||stale)return;
- stale=true;if(resultDlg.open)resultDlg.close();stopLesson();leaveBoard();leaveTicket();clearInput();
+ stale=true;if(resultDlg.open)resultDlg.close();stopLesson();leaveBoard();dropOrder(true);leaveOrder();leaveTicket();clearInput();
  $('looks').hidden=true;set('title','Portfolio active in another tab');$('rules').hidden=true;$('journal').hidden=true;
  set('resume','Reload latest trade');if(!dlg.open)dlg.showModal()
 });
@@ -3475,6 +3897,8 @@ function chartButton(id,run){
  },noScroll);
  el.onclick=e=>{if(!e.detail||performance.now()-last>450)run()};
 }
+chartButton('stopEdit',openStop);
+chartButton('targetEdit',toggleTarget);
 chartButton('rsiToggle',()=>setRsi(!showRsi));
 chartButton('follow',()=>followPrice());
 $('zoom').oninput=e=>setZoom(e.target.value/100);
@@ -3487,7 +3911,7 @@ function hideBar(){
  clearTimeout(inspectTimeout);$('historyHint').classList.remove('visible');
 }
 function inspectBar(point,temporary=false){
- if(!frameView||g.status==='live'||dlg.open||stale||!volTip.hidden||point.y<toolbar||point.y>=H)return hideBar();
+ if(!frameView||g.status==='live'||orderDrag||dlg.open||stale||!volTip.hidden||point.y<toolbar||point.y>=H)return hideBar();
  const v=frameView;
  const index=series.length-Math.round((v.X-.8*v.thick-point.x)/v.step);
  const b=series[index];
@@ -3551,26 +3975,28 @@ function dragChart(){
  const x=start.x+(v.X-start.x)*k+dx;
  const at=clamp(v.n+(v.baseX-x)/(v.step*k),v.n+(v.baseX-v.lastX*k)/(v.step*k),v.n+(v.baseX-W*.16)/(v.step*k));
  const price=v.center+((start.y-v.mid)*(1/k-1)+shiftY/k)/v.unit;
- const lo=Math.min(quote(g.low),quote(g.wall),...series.map(b=>b[2]));
- const hi=Math.max(quote(g.high),quote(g.wall),...series.map(b=>b[1]));
+ const lo=Math.min(quote(g.low),g.stopDisabled?Infinity:quote(g.stop),quote(g.wall),g.target==null?Infinity:quote(g.target),...series.map(b=>b[2]));
+ const hi=Math.max(quote(g.high),quote(g.wall),g.stopDisabled?0:quote(g.stop),g.target==null?0:quote(g.target),...series.map(b=>b[1]));
  pan={at,price:clamp(price,Math.max(.01,lo-v.span*.22),hi+v.span*.22),span:v.span*v.z};
  $('follow').classList.add('free');
 }
 function removePoint(id,cancel=false){
- const tap=!cancel&&points.size===1&&gesture&&!gesture.gap&&!gesture.moved&&points.get(id);
+ const tap=!cancel&&points.size===1&&gesture&&!gesture.gap&&!gesture.moved&&!orderDrag&&points.get(id);
  if(!points.delete(id))return;
+ if(orderDrag)dropOrder(cancel);
  if(gesture&&gesture.gap)setZoom(zoom);
  if(tap)inspectBar(tap,true);
  beginDrag();
 }
 function contactStart(id,p,mouse){
  if(points.size>=2)return;
- if(points.size||mouse)hideBar();
+ if(points.size||mouse||orderAt(p,mouse))hideBar();
+ if(points.size===0)startOrder(p,mouse);else dropOrder(true);
  points.set(id,p);beginDrag();
 }
 function contactMove(id,p){
  if(!points.has(id))return;
- points.set(id,p);dragChart();
+ points.set(id,p);if(!moveOrder(p))dragChart();
 }
 if(window.PointerEvent){
  chart.addEventListener('pointerdown',e=>{
@@ -3580,7 +4006,7 @@ if(window.PointerEvent){
  chart.addEventListener('pointermove',e=>{
   const p=coords(e);
   if(!points.has(e.pointerId)){
-   if(e.pointerType==='mouse')inspectBar(p);
+   if(e.pointerType==='mouse'){chart.classList.toggle('orderMove',!!orderAt(p,true));if(!orderAt(p,true))inspectBar(p);else hideBar()}
    return;
   }
   contactMove(e.pointerId,p);
@@ -3603,7 +4029,7 @@ if(window.PointerEvent){
   for(const t of Array.from(e.changedTouches))removePoint(t.identifier,type==='touchcancel');
  });
 }
-window.addEventListener('blur',()=>{points.clear();beginDrag()});
+window.addEventListener('blur',()=>{stopRepeating();dropOrder(true);points.clear();beginDrag()});
 // Isolated examples. These frames never trade or mutate the player's market.
 function drawLesson(canvas,scene,u){
  const ctx=canvas.getContext('2d'),mint='#55e0b2',rose='#ff7b89',amber='#ffcf7c',white='#f1f6fc',sub='#aebfcc',bg='#0b1217',surface='#192329',line='#2b3841',blue='#8fd3fd';
@@ -3673,7 +4099,7 @@ function drawLesson(canvas,scene,u){
   }
   disc(x,y,12,white+'2b');disc(x,y,7,bg);disc(x,y,5.5,white);
  }
- function charge(amt,holding,release,caption,aim=.82,verdict=''){
+ function charge(amt,holding,release,caption){
   const pc=Math.max(0,Math.min(100,Math.round(amt*100)));
   txt('Power',16,195,16,sub);txt(pc+'%',75,195,18,mint);
   const width=195*pc/100,ramp=ctx.createLinearGradient(16,0,16+Math.max(1,width),0);
@@ -3681,43 +4107,38 @@ function drawLesson(canvas,scene,u){
   ramp.addColorStop(.68,'#19d4b1');ramp.addColorStop(1,'#7fffc4');
   box(16,214,195,14,line,3);box(16,214,width,14,ramp,3);
   for(let i=1;i<10;i++)box(16+19.5*i,214,2,14,bg,0);
-  const center=16+aim*195,w=scene===3?29:14,k=scene===3?11:5;
-  box(center-w-1,211,2*w+2,20,bg,3);
-  box(center-w,212,2*w,18,'#9674fb',2);
-  for(let i=4-w;i<w;i+=5)rule(center+i,214,center+i-4,228,'#ffffff58',2);
-  box(center-k-1,209,2*k+2,24,bg,3);box(center-k,210,2*k,22,white,2);
-  if(holding||verdict&&amt){box(14+width,208,5,26,bg,2);box(15+width,209,3,24,white,1)}
-  if(verdict)txt(verdict,211,195,16,verdict==='Good'?'#c5aeff':verdict==='Too high'?rose:mint,'right',700);
+  if(holding)box(15+width,211,2,20,white,1);
   button(231,187,173,45,caption||(holding?'Release':'Hold to charge'),!caption);
   if(holding)touch(380,218,true,span(.08,.23));
   else if(release>=0&&release<1)touch(380,218-34*ease(release),false,release);
  }
  box(0,0,420,248,bg,0);
  if(scene===0){
-  const funded=u>=.19,added=u>=.48,long=u>=.84;
-  txt('Stake',18,28,17,sub);txt(added?'$150.00':funded?'$100.00':'$0.00',401,28,23,white,'right',650);
-  [1,5,10,20].forEach((n,i)=>button(18+i*98,56,90,42,'+'+n+'%',(i===2&&u>=.19&&u<.3)||(i===1&&u>=.48&&u<.6)));
-  rule(18,117,402,117,line);txt('Entry fee',18,143,17,sub);txt(added?'$0.75':funded?'$0.50':'$0.00',401,143,19,white,'right');
-  button(18,181,186,48,'Long',long);button(215,181,187,48,'Short',false);
-  const x=tween(325,274,0,.18)+tween(0,-96,.28,.47)+tween(0,-15,.58,.82);
-  const y=tween(18,80,0,.18)+tween(0,126,.58,.82);
-  const at=u<.37?.19:u<.7?.48:.84;
+  const funded=u>=.19,leveraged=u>=.52,long=u>=.84;
+  txt('Stake',18,23,16,sub);txt(funded?'$100.00':'$0.00',401,23,21,white,'right',650);
+  [1,5,10,20].forEach((n,i)=>button(18+i*98,44,90,34,'+'+n+'%',i===2&&u>=.19&&u<.31));
+  txt('Leverage',18,106,17,white);txt(leveraged?'2×':'1×',401,106,22,mint,'right',720);
+  [1,2,3,4].forEach((n,i)=>button(18+i*98,125,90,34,n+'×',n===(leveraged?2:1)));
+  txt('Position',18,188,15,sub);txt(funded?(leveraged?'$200':'$100'):'$0',18,217,23,white);
+  button(155,186,120,45,'Long',long);button(283,186,119,45,'Short',false);
+  const x=tween(337,283,0,.18)+tween(0,-96,.27,.5)+tween(0,57,.61,.82);
+  const y=tween(20,68,0,.18)+tween(0,78,.27,.5)+tween(0,69,.61,.82);
+  const at=u<.44?.19:u<.76?.52:.84;
   if(u<.97)touch(x,y,u>=at&&u<at+.055,span(at,at+.12));
   return;
  }
  chart();
  if(scene===1){
-  const base=history(),hold=u>=.08&&u<.63,a=span(.08,.63)*1.18;
+  const base=history(),hold=u>=.08&&u<.63,a=span(.08,.63)*1.34;
   const power=hold?(a>1?2-a:a):0,fly=span(.63,.93);
   const y=base+9*power-71*ease(fly)+6*(1-fly)*(u>=.63?1:0);
-  mark(64,fly>.36?'Breakout':'Resistance',fly>.36?mint:amber,fly>.36?0:2);
-  live(y,y,base,power);charge(fly>0?.82:power,hold,u<.08?0:(u-.63)/.15,fly>0?'In flight':null,.82,fly>0?'Perfect':'');
+  live(y,y,base,power);charge(power,hold,u<.08?0:(u-.63)/.15,fly>0?'In flight':null);
  }else if(scene===2){
   const base=history(),hard=span(.22,.34),back=span(.34,.52),soft=span(.72,.91);
-  const y=base-47*hard+21*ease(back)-21*ease(soft)-21*span(.91,1);
+  const y=base-47*hard+66*ease(back)-66*ease(soft)-21*span(.91,1);
   const first=u<.22,second=u>=.53&&u<.72;
-  const p=first?span(.02,.22)*.87:second?span(.53,.72)*.74:0;
-  if(u<.91)mark(64,u<.34?'Resistance':'Cracked',amber,u<.34?2:1);
+  const p=first?span(.02,.22)*.98:second?span(.53,.72)*.78:0;
+  if(u<.91)mark(64,'Resistance',amber,u<.34?3:2);
   else mark(64,'Breakout',mint);
   live(y,u>=.34?64:y,base,p);
   const hit=u<.8?span(.34,.46):span(.91,1);
@@ -3726,7 +4147,7 @@ function drawLesson(canvas,scene,u){
    for(let i=0;i<12;i++)disc(262+Math.cos(i*1.52)*hit*50,64+Math.sin(i*1.52)*hit*35,2.6,u<.8?amber:mint);
    ctx.globalAlpha=1;
   }
-  charge(first||second?p:u<.53?.87:.74,first||second,u<.5?(u-.22)/.11:(u-.72)/.11,first||second?null:u<.34?'In flight':u<.53?'Rebounding':u<.91?'In flight':'Breakout',u<.53?.82:.69,first||second?'':'Good');
+  charge(p,first||second,u<.5?(u-.22)/.11:(u-.72)/.11,first||second?null:u<.34?'In flight':u<.53?'Rebounding':u<.91?'In flight':'Breakout');
  }else if(scene===3){
   const base=history(),a=span(.32,.74),fall=span(.74,1),hold=u>.08&&u<.32;
   const p=hold?.80*span(.08,.32):0;
@@ -3740,14 +4161,16 @@ function drawLesson(canvas,scene,u){
     rule(238+18*i,112-v*82,238+18*i,99-v*82,mint+'a8',2.4);
    }
   }
-  charge(u<.32?p:.80,hold,(u-.32)/.14,u>=.32?'In flight':null,.80,u>=.32?'Perfect':'News boost');
+  charge(p,hold,(u-.32)/.14,u>=.32?'In flight':null);
  }else if(scene===4){
-  const base=history(),hold=u>.05&&u<.36,fly=span(.36,.5),back=span(.5,.81);
-  const power=hold?.98*span(.05,.36):0;
-  const y=base+7*power-(base-64)*fly+68*ease(back);
-  mark(64,u<.5?'Resistance':'Blocked',u<.5?amber:rose,2);
-  live(y,u>=.5?64:y,base,power);
-  charge(u<.36||u>=.81?power:.98,hold,(u-.36)/.11,u<.36?null:u<.5?'In flight':u<.81?'Rebounding':'Hold to charge',.76,u<.36||u>=.81?'':'Too high');
+  history();live(88,58);
+  const v=span(.19,.48),y=147-40*smooth(v);
+  mark(y,'SL  $'+(100+(111-y)/10).toFixed(2),rose);
+  if(u>=.77)mark(32,'TP  $107.90',mint);
+  button(15,187,186,44,'Stop  $'+(100+(111-y)/10).toFixed(2));
+  button(219,187,186,44,u<.77?'+ Set target':'Target $107.90',u>=.77);
+  const toTP=span(.53,.75);
+  if(u<.95)touch(tween(130,68,.0,.18)+240*smooth(toTP),y+111*smooth(toTP),u>.18&&u<.49||u>.76&&u<.82,span(.77,.9));
  }else{
   const base=history(8),first=span(.06,.25),second=span(.49,.71),more=u>.4,done=u>=.86;
   const y=base-18*ease(first)-24*ease(second);
@@ -3765,11 +4188,11 @@ function drawLesson(canvas,scene,u){
 }
 const tour=$('tutorial'),tutorialSeen='pullback_guide_seen_1';
 const lessons=[
- ['Pick a direction','Tap percentages to build your stake. Long earns when the price rises. Short earns when it falls.',6.3],
- ['Aim for white','Hold to charge and release in the white zone. A Perfect shot breaks the first wall it reaches. Power swings back at 100%.',6.7],
- ['Purple is Good','Good hits break fresh walls 75% of the time. If the wall cracks, your next Good hit breaks it.',7.2],
- ['Catch a news boost','Good news for your trade widens both zones for one shot. Look for an up arrow on Long or a down arrow on Short.',6.6],
- ['Watch the rebound','Too much power can bounce you off the wall. Winning candles speed up the meter and narrow the zones.',5.4],
+ ['Size your trade','Tap percentages to build your stake. At 2×, $100 controls $200. Higher leverage speeds up the power meter.',6.3],
+ ['Build a candle','Hold to charge. The meter swings back at full power. Release to launch up on a long or down on a short.',6.7],
+ ['Time the hit','A fast hit can bounce back. Reach the line as the candle slows to knock out two bars instead of one.',6.9],
+ ['Watch the news','The arrow beside the price shows direction. More bars mean a stronger push. An earnings beat helps longs and hurts shorts.',6.6],
+ ['Set your exits','Stops work immediately. Targets must hold through the first close. After that, they fill on contact or at a gap open.',6.3],
  ['Stay in or cash out','Release your first shot to start the clock. Cash out unlocks at the first bell, then stays open except during rebounds.',6.8]
 ];
 let sceneIndex=0,sceneClock=0,tourPlaying=false,tourFinished=false,lessonTime=0,lessonFrame=0;
